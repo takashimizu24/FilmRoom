@@ -16,7 +16,7 @@ export const sunriseOn = () => Boolean(PROXY_SECRET && SCHEDULE_ORIGIN);
 
 export const memberEmail = (member: string) => `sunrise-${member}@film.local`;
 
-type Info = { id: string; name: string; team: "men" | "women" | "five" | "both"; t5: boolean; staff: boolean };
+type Info = { id: string; name: string; nameJa?: string; nameEn?: string; team: "men" | "women" | "five" | "both"; t5: boolean; staff: boolean };
 
 async function memberInfo(member: string): Promise<Info | null> {
   const r = await fetch(`${SCHEDULE_ORIGIN}/api/film-member?id=${encodeURIComponent(member)}`, {
@@ -28,7 +28,21 @@ async function memberInfo(member: string): Promise<Info | null> {
   return d && d.ok ? (d as Info) : null;
 }
 
-const norm = (s: string) => s.replace(/[\s　]/g, "").toLowerCase();
+// A name written as 斉藤諒馬, 斉藤 諒馬, Ryoma Saito, SAITO Ryoma or saito.ryoma is the same person: compare
+// without spaces, dots, hyphens or case, and an English name in either order (given/family).
+const SEP = /[\s　.\-_・,'’]+/g;
+const norm = (s: string) => s.normalize("NFKC").replace(SEP, "").toLowerCase();
+function namesOf(info: Info) {
+  const out = new Set<string>();
+  for (const n of [info.name, info.nameJa, info.nameEn]) {
+    if (!n) continue;
+    out.add(norm(n));
+    const w = n.normalize("NFKC").trim().split(SEP).filter(Boolean);
+    if (w.length >= 2) out.add(norm([...w].reverse().join("")));
+  }
+  out.delete("");
+  return out;
+}
 
 /** The FilmRoom teams a member belongs in: staff in all of them, a player in their category's. */
 async function teamsFor(info: Info, staff: boolean) {
@@ -54,8 +68,11 @@ export async function ensureUser(member: string, staff: boolean) {
   const info = await memberInfo(member);
   if (!user) {
     if (!info) return null;
+    // an earlier FilmRoom account of theirs: its name, or the part of its email before @, matches one of
+    // their names (Japanese or English, see namesOf). Only when exactly one account matches; else a new one.
+    const names = namesOf(info);
     const same = (await prisma.user.findMany({ where: { NOT: { email: { endsWith: "@film.local" } } } })).filter(
-      (u) => norm(u.name) === norm(info.name)
+      (u) => names.has(norm(u.name)) || names.has(norm(u.email.split("@")[0]))
     );
     if (same.length === 1) {
       user = await prisma.user.update({ where: { id: same[0].id }, data: { email } });
