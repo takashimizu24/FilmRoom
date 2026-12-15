@@ -44,16 +44,19 @@ function namesOf(info: Info) {
   return out;
 }
 
-/** The FilmRoom teams a member belongs in: staff in all of them, a player in their category's. */
+/**
+ * The FilmRoom teams a member belongs in: the men's and the women's team, found by name (men's / 男子,
+ * women's / 女子) or set with FILM_TEAM_MEN / FILM_TEAM_WOMEN. Staff join both; a player their category's.
+ * Any other team (tests, old ones) is never joined automatically.
+ */
 async function teamsFor(info: Info, staff: boolean) {
-  const teams = await prisma.team.findMany({ select: { id: true, name: true } });
-  if (staff) return teams.map((t) => t.id);
-  const women = (n: string) => /女|women|ウィメンズ|レディース|ladies/i.test(n);
-  const byEnv = { men: process.env.FILM_TEAM_MEN, women: process.env.FILM_TEAM_WOMEN };
-  const men = byEnv.men || teams.find((t) => !women(t.name))?.id;
-  const wom = byEnv.women || teams.find((t) => women(t.name))?.id;
+  const teams = await prisma.team.findMany({ select: { id: true, name: true }, orderBy: { createdAt: "asc" } });
+  const isWomen = (n: string) => /女|women|ladies/i.test(n);
+  const isMen = (n: string) => !isWomen(n) && /男|(^|[^a-z])men/i.test(n);
+  const men = process.env.FILM_TEAM_MEN || teams.find((t) => isMen(t.name))?.id;
+  const wom = process.env.FILM_TEAM_WOMEN || teams.find((t) => isWomen(t.name))?.id;
   // 5on5-only players watch with the men's team; "both" (men and women) get both
-  const want = info.team === "women" ? [wom] : info.team === "both" ? [men, wom] : [men];
+  const want = staff || info.team === "both" ? [men, wom] : info.team === "women" ? [wom] : [men];
   return want.filter((x): x is string => !!x);
 }
 
