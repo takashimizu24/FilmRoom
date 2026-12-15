@@ -263,7 +263,10 @@ export default function BlockEditor({
     }
 
     try {
-      const res = await fetch("/api/upload", {
+      const { url: uploadUrl } = await fetch("/api/upload/ticket")
+        .then((r) => (r.ok ? r.json() : { url: "/api/upload" }))
+        .catch(() => ({ url: "/api/upload" }));
+      const res = await fetch(uploadUrl, {
         method: "POST",
         headers: {
           "x-filename": encodeURIComponent(file.name),

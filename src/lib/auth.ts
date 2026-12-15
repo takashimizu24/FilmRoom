@@ -26,6 +26,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
     }),
   ],
+  // Next strips its /film basePath before the route sees the request, so the server side stays at
+  // /api/auth (the browser side calls /film/api/auth, see SessionProvider)
+  basePath: "/api/auth",
   session: { strategy: "jwt" },
   callbacks: {
     async jwt({ token, user }) {

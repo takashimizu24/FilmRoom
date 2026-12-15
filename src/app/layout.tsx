@@ -7,6 +7,8 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import { themeInitScript } from "@/lib/theme";
 
+const basePathScript = `(function(){var B="/film",f=window.fetch;window.fetch=function(i,o){if(typeof i==="string"&&i.charAt(0)==="/"&&i.charAt(1)!=="/"&&i.indexOf(B+"/")!==0)i=B+i;return f.call(this,i,o)};try{if(window.self!==window.top)document.documentElement.setAttribute("data-embed","")}catch(e){document.documentElement.setAttribute("data-embed","")}})();`;
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -41,6 +43,10 @@ export default function RootLayout({
         {/* First thing in the body, so the chosen theme is in place before the
             page paints rather than flashing dark and then correcting. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* FilmRoom runs under /film (inside the schedule app): the app's many fetch("/api/…") calls get
+            that prefix here rather than one by one. And inside the schedule app's frame, data-embed lets
+            the layout make room for that app's own bottom menu. */}
+        <script dangerouslySetInnerHTML={{ __html: basePathScript }} />
         <SessionProvider>
           <BoardFilterProvider>
             <Header />

@@ -107,7 +107,7 @@ export default function TeamPage() {
     if (res.ok) {
       // Drop the active-team cookie so the home page re-selects another team.
       document.cookie = "activeTeamId=; path=/; max-age=0";
-      window.location.href = "/";
+      window.location.href = "/film/";
     } else {
       setDeleting(false);
       const data = await res.json().catch(() => ({}));

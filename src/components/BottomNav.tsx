@@ -155,7 +155,7 @@ export default function BottomNav() {
     // `pointer-events-none` on the wrapper keeps the gaps beside the bar tappable.
     <nav
       aria-hidden={typing}
-      className={`sm:hidden fixed inset-x-0 z-50 flex justify-center pointer-events-none transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none ${
+      className={`fr-bottomnav sm:hidden fixed inset-x-0 z-50 flex justify-center pointer-events-none transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none ${
         typing ? "translate-y-[160%] opacity-0" : "translate-y-0 opacity-100"
       }`}
       // Sit 24px above the safe area. With the bar's own 29px radius that puts

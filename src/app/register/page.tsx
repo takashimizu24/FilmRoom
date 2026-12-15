@@ -50,7 +50,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-8 px-4 py-12">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.svg" alt="FilmRoom" className="app-logo h-24 sm:h-28 w-auto" />
+      <img src="/film/logo.svg" alt="FilmRoom" className="app-logo h-24 sm:h-28 w-auto" />
       <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-xl p-8">
         <h1 className="text-2xl font-bold text-center text-neutral-100 mb-6">Sign Up</h1>
         {error && (

@@ -67,7 +67,7 @@ export default function Header() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ teamId }),
     });
-    window.location.href = "/";
+    window.location.href = "/film/";
   }
 
   return (
@@ -76,7 +76,7 @@ export default function Header() {
         <div className="max-w-5xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2 sm:gap-4">
           <Link href="/" className="shrink-0 flex items-center" aria-label="FilmRoom home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="FilmRoom" className="app-logo h-7 sm:h-8 w-auto" />
+            <img src="/film/logo.svg" alt="FilmRoom" className="app-logo h-7 sm:h-8 w-auto" />
           </Link>
           <nav className="flex items-center gap-2 min-w-0 flex-1 justify-end">
             {session ? (

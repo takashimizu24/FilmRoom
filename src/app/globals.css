@@ -326,3 +326,19 @@ body {
     margin: 2cm;
   }
 }
+
+/* Inside the Uenohara Sunrise schedule app (html[data-embed]): that app's own bottom menu floats over the
+   bottom of the frame, so FilmRoom's tab bar moves up under the header and the page leaves room at the
+   bottom. Signing out is the schedule app's job. */
+html[data-embed] .fr-bottomnav {
+  top: calc(3.5rem + 0.5rem);
+  bottom: auto !important;
+}
+html[data-embed] main {
+  padding-top: 4.25rem;
+  padding-bottom: 7.5rem;
+}
+@media (min-width: 640px) {
+  html[data-embed] main { padding-top: 0; padding-bottom: 2rem; }
+}
+html[data-embed] [data-signout] { display: none; }

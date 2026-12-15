@@ -338,6 +338,7 @@ export default function FilterDrawer({
             チーム設定
           </Link>
           <button
+            data-signout
             onClick={() => signOut()}
             className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-neutral-300 hover:bg-lift-2 transition"
           >

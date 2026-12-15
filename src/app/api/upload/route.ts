@@ -8,6 +8,7 @@ import path from "path";
 import { Upload } from "@aws-sdk/lib-storage";
 import { getR2Client, r2Enabled, R2_BUCKET, r2PublicUrl } from "@/lib/r2";
 import { needsMp4Conversion } from "@/lib/transcode";
+import { SCHEDULE_ORIGIN, ticketUser } from "@/lib/sunrise";
 
 // Videos from phones and PCs can be hundreds of MB, and the app container has
 // limited RAM — never buffer the whole upload in memory. The raw request body is
@@ -44,10 +45,37 @@ function resolveContentType(headerType: string, filename: string): string {
   return TYPE_BY_EXT[ext] ?? "application/octet-stream";
 }
 
+// Inside the schedule app the page is on the schedule app's address and sends big files straight here,
+// so this answers cross-origin for that address only.
+const cors = (): Record<string, string> =>
+  SCHEDULE_ORIGIN
+    ? {
+        "Access-Control-Allow-Origin": SCHEDULE_ORIGIN,
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "content-type, x-filename",
+        "Access-Control-Max-Age": "600",
+        Vary: "Origin",
+      }
+    : {};
+
+export function OPTIONS() {
+  return new Response(null, { status: 204, headers: cors() });
+}
+
 export async function POST(request: NextRequest) {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return Response.json({ error: "Login required" }, { status: 401 });
+  const res = await handle(request);
+  for (const [k, v] of Object.entries(cors())) res.headers.set(k, v);
+  return res;
+}
+
+async function handle(request: NextRequest): Promise<Response> {
+  // a ticket from /api/upload/ticket (sent straight here), or the normal session
+  const viaTicket = ticketUser(request.nextUrl.searchParams.get("ticket"));
+  if (!viaTicket) {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return Response.json({ error: "Login required" }, { status: 401 });
+    }
   }
 
   if (!request.body) {
@@ -100,7 +128,7 @@ export async function POST(request: NextRequest) {
   try {
     await mkdir(uploadDir, { recursive: true });
     await pipeline(bodyStream, createWriteStream(uploadPath));
-    return Response.json({ url: `/uploads/${filename}`, pendingConversion });
+    return Response.json({ url: `/film/uploads/${filename}`, pendingConversion }); // under the /film basePath
   } catch (err) {
     console.error("Upload failed:", err);
     await unlink(uploadPath).catch(() => {});
