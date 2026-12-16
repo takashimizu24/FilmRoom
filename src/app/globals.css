@@ -651,3 +651,11 @@ header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0
   .fr-main.has-ev { transform: translateY(-1.69px); }
   .fr-k2 { transform: translateX(-0.37px); }
 }
+
+/* Cards stand off the #08080a ground a little more (contrast 1.26 → 1.5); the counts panel keeps its step. */
+:root:not([data-theme="light"]) { --fr-card: #2e2e2b; --fr-panel: #383835; }
+/* Phone bottom line: the event chip centred on the poster / date ink band. */
+@media (max-width: 639px) { .fr-by-m .fr-ev-m { position: relative; top: -2.22px; } }
+@media (max-width: 639px) { .fr-main.has-ev { transform: translateY(-0.58px); } }
+/* Light: white cards on a light grey ground (they were white on #fbfbfd); the counts panel a step off white. */
+:root[data-theme="light"] { --page-bg: #ececea; --fr-card: #ffffff; --fr-panel: #f4f3ef; }
