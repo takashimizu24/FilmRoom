@@ -643,3 +643,11 @@ header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0
 /* "+N" centred on the tag beside it. */
 .fr-more { transform: translateY(0.24px); }
 @media (max-width: 639px) { .fr-tt .fr-more { transform: translateY(-0.73px); } }
+
+/* Phone: the group label just under the title's size (its capitals 93% of the title's), as on a PC. */
+@media (max-width: 639px) { .fr-k2 { font-size: 13px; } }
+@media (max-width: 639px) {
+  .fr-main { transform: translateY(-0.61px); }
+  .fr-main.has-ev { transform: translateY(-1.69px); }
+  .fr-k2 { transform: translateX(-0.37px); }
+}
