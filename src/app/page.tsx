@@ -109,8 +109,25 @@ export default function GroupPickerPage() {
       </div>
       <p className="text-sm text-neutral-500 mb-6">グループを選ぶと、その動画だけが並びます。</p>
 
-      {/* Two up on a phone, three from tablet width. */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+      {/* A phone: one group a row, the name alone (no still, no colour mark), across the whole width,
+          the rows parted by hairlines. The name's ink starts where the title's does, and the text is set 0.75px lower than
+          the box centre so the ink is centred between the lines (measured). */}
+      <ul className="sm:hidden -mx-3 border-y border-line divide-y divide-line">
+        {(tiles ?? []).map((t) => (
+          <li key={t.id ?? "__all__"}>
+            <Link
+              href={t.id ? `/timeline?group=${encodeURIComponent(t.id)}` : "/timeline"}
+              className="flex items-center justify-between gap-4 min-h-[88px] px-[15px] pt-[20.75px] pb-[19.25px] transition active:bg-lift-2"
+            >
+              <span className="min-w-0 text-[17px] leading-snug font-semibold text-neutral-100 break-words">{t.name}</span>
+              <span className="shrink-0 text-[13px] text-neutral-500 tabular-nums">{t.count} 件</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      {/* Tablet width and up: three tiles a row, fronted by a still. */}
+      <div className="hidden sm:grid grid-cols-3 gap-4">
         {(tiles ?? []).map((t) => (
           <Link
             key={t.id ?? "__all__"}
@@ -144,14 +161,6 @@ export default function GroupPickerPage() {
             {/* The name has to stay legible over any frame, so it sits on a
                 gradient that only darkens the bottom of the tile. */}
             <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
-
-            {t.color && (
-              <span
-                aria-hidden
-                className="absolute inset-x-0 bottom-0 h-1"
-                style={{ backgroundColor: t.color }}
-              />
-            )}
 
             <div className="absolute inset-x-0 bottom-0 p-3">
               <div className="text-sm font-semibold text-white drop-shadow break-words">{t.name}</div>
