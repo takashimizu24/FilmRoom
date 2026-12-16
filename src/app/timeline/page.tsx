@@ -122,13 +122,6 @@ async function loadEventMarks(): Promise<Map<string, EventMark>> {
   return out;
 }
 
-const PersonGlyph = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="fr-pin">
-    <circle cx="12" cy="8" r="3.6" />
-    <path d="M5 20.5c.8-3.7 3.6-5.8 7-5.8s6.2 2.1 7 5.8" />
-  </svg>
-);
-
 // A post row on the board, in the manner of the schedule app's list: the group as a coloured label with
 // who posted it and when (2026.12.20) under it, the title and tags, the practice / tournament / game it
 // belongs to (from the schedule, in that team's colour), and a darker panel with the counts of videos,
@@ -191,8 +184,8 @@ function PostCard({
         <span className="fr-side">
           <span className="fr-kind" style={{ color: label }}>{kind}</span>
           <span className="fr-by fr-by-pc">
-            <PersonGlyph />
             <span className="fr-nm">{post.author.name}</span>
+            <span className="fr-sep" aria-hidden>/</span>
             <time className="fr-at">{posted}</time>
           </span>
         </span>
@@ -219,13 +212,13 @@ function PostCard({
             </span>
           )}
           <span className="fr-by fr-by-m">
-            <PersonGlyph />
             <span className="fr-nm">{post.author.name}</span>
+            <span className="fr-sep" aria-hidden>/</span>
             <time className="fr-at">{posted}</time>
           </span>
         </span>
         {/* The practice, tournament or game this post is linked from in the schedule, in its team colour. */}
-        <span className={`fr-ev${ev?.sub ? " has-sub" : ""}`} style={ev ? { ["--ec" as string]: ev.color } : undefined}>
+        <span className={`fr-ev${ev ? " is-set" : ""}${ev?.sub ? " has-sub" : ""}`} style={ev ? { ["--ec" as string]: ev.color } : undefined}>
           {ev && (
             <>
               <span className="fr-ev-k">{ev.kind}</span>

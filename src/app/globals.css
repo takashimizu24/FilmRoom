@@ -555,7 +555,49 @@ body {
 /* Centred on the ink: the event column (with or without its second line), and on a phone the stack
    that starts with the event line. */
 @media (min-width: 640px) {
-  .fr-ev { transform: translateY(-0.26px); }
-  .fr-ev.has-sub { transform: translateY(0.42px); }
+  .fr-ev > * { transform: translateY(-0.26px); }
+  .fr-ev.has-sub > * { transform: translateY(0.42px); }
 }
 @media (max-width: 639px) { .fr-main.has-ev { transform: translateY(-1.6px); } }
+
+/* Poster / day posted. The day is in Barlow Condensed, the name in Hiragino: the date is sized so its
+   digits stand to the name's kanji as Hiragino's own digits do (0.86 of the kanji's height), on one
+   baseline. The slash has a half-width space (in the name's font) of ink clearance either side. */
+.fr-by { align-items: baseline; }
+.fr-at { margin-left: 0; font-size: 13.7px; font-weight: 500; }
+.fr-sep { flex: none; color: var(--fr-mute); opacity: 0.7; margin: 0 4.16px; }
+@media (max-width: 639px) {
+  .fr-at { font-size: 12.05px; }
+  .fr-sep { margin: 0 3.66px; }
+}
+
+/* The schedule event gets its own tinted panel (its team colour over the card), running the card's
+   height up to the counts. */
+@media (min-width: 640px) {
+  .fr-ev {
+    align-self: stretch;
+    margin: -14px -22px -14px 0;
+    padding: 0 16px;
+    justify-content: center;
+  }
+  .fr-ev.is-set { background: color-mix(in srgb, var(--ec) 16%, var(--fr-card)); }
+}
+.fr-ev-m {
+  justify-self: start;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ec) 18%, var(--fr-card));
+}
+/* Measured on the ink: the slash's own side bearings taken out so the clearance is a half-width space,
+   the date's digits at 0.86 of the kanji, the event chip snug, the phone stack re-centred. */
+.fr-sep { margin: 0 -0.75px 0 -1.08px; }
+.fr-at { font-size: 13.88px; }
+.fr-ev-m { line-height: 14px; }
+@media (max-width: 639px) {
+  .fr-sep { margin: 0 -1.2px 0 -1.53px; }
+  .fr-at { font-size: 12px; }
+  .fr-main.has-ev { transform: translateY(1.08px); }
+}
+.fr-ev-m { padding: 2.25px 7px 3.75px; }

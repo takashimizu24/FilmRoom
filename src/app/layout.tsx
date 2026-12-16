@@ -15,7 +15,7 @@ const geistSans = Geist({
 });
 
 // Dates, labels and counts in Barlow Condensed, as in the schedule app's list.
-const barlow = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-barlow", display: "swap" });
+const barlow = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-barlow", display: "swap" });
 
 export const metadata: Metadata = {
   title: "FilmRoom",
