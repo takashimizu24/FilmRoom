@@ -28,23 +28,6 @@ const HomeIcon = ({ solid = false }: { solid?: boolean }) =>
     </svg>
   );
 
-const TilesIcon = ({ solid = false }: { solid?: boolean }) =>
-  solid ? (
-    <svg {...svg} fill="currentColor" stroke="none">
-      <rect x="3" y="3" width="8" height="8" rx="2" />
-      <rect x="13" y="3" width="8" height="8" rx="2" />
-      <rect x="3" y="13" width="8" height="8" rx="2" />
-      <rect x="13" y="13" width="8" height="8" rx="2" />
-    </svg>
-  ) : (
-    <svg {...svg} fill="none" stroke="currentColor" strokeWidth={1.9}>
-      <rect x="3" y="3" width="8" height="8" rx="2" />
-      <rect x="13" y="3" width="8" height="8" rx="2" />
-      <rect x="3" y="13" width="8" height="8" rx="2" />
-      <rect x="13" y="13" width="8" height="8" rx="2" />
-    </svg>
-  );
-
 const BellIcon = ({ solid = false }: { solid?: boolean }) =>
   solid ? (
     <svg {...svg} fill="currentColor" stroke="none">
@@ -138,13 +121,10 @@ export default function BottomNav() {
   if (status !== "authenticated") return null;
   if (pathname === "/login" || pathname === "/register") return null;
 
-  // Four tabs, in the order you'd use them: choose what to watch, then the
-  // list, then what's new, then adding to it. Team settings isn't here — it
-  // lives in the header menu, and a fifth tab would have meant narrowing all of
-  // them to fit a phone.
+  // Three tabs, in the order you'd use them: the list, then what's new, then
+  // adding to it. Groups and team settings are in the header menu.
   const tabs = [
-    { href: "/", label: "グループ", Icon: TilesIcon, active: pathname === "/" },
-    { href: "/timeline", label: "タイムライン", Icon: HomeIcon, active: pathname === "/timeline" },
+    { href: "/timeline", label: "タイムライン", Icon: HomeIcon, active: pathname === "/timeline" || pathname === "/" },
     { href: "/notifications", label: "お知らせ", Icon: BellIcon, active: pathname === "/notifications", badge: unread },
     { href: "/posts/new", label: "投稿", Icon: PlusIcon, active: pathname === "/posts/new" },
   ];
@@ -177,11 +157,7 @@ export default function BottomNav() {
           ref={pillRef}
           aria-hidden
           className="absolute left-0 top-0 rounded-full bg-lift-3 opacity-0 transition-transform duration-300 motion-reduce:transition-none"
-          style={{
-            transitionTimingFunction: "cubic-bezier(0.34, 1.4, 0.64, 1)",
-            boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.12), 0 1px 3px rgba(0,0,0,0.35)",
-          }}
+          style={{ transitionTimingFunction: "cubic-bezier(0.34, 1.4, 0.64, 1)" }}
         />
 
         {tabs.map((t) => (

@@ -68,28 +68,51 @@ function isMedia(block: Block): boolean {
 
 // A post row on the board. Shared by the default list and the "ポスト" section
 // of the filtered/search results.
-function PostCard({ post, colorMap }: { post: Post; colorMap: Map<string, string | null> }) {
+function PostCard({
+  post,
+  colorMap,
+  selecting = false,
+  selected = false,
+  onToggle,
+}: {
+  post: Post;
+  colorMap: Map<string, string | null>;
+  /** Merge mode: the card toggles a selection instead of opening the post. */
+  selecting?: boolean;
+  selected?: boolean;
+  onToggle?: () => void;
+}) {
   const { videos, images } = getMediaCounts(post.blocks);
-  const groupColor = post.group?.color ?? null;
   return (
     <Link
       href={`/posts/${post.id}`}
-      style={
-        groupColor
-          ? {
-              // A faint wash of the group's colour rising from the bottom-right
-              // corner — enough to tell groups apart at a glance without
-              // competing with the glass. It sits in the element's own
-              // background, so it tints the pane rather than the text.
-              backgroundImage: `linear-gradient(315deg, ${hexAlpha(groupColor, 0.2)}, ${hexAlpha(
-                groupColor,
-                0.05
-              )} 55%, rgba(255,255,255,0) 88%)`,
+      onClick={
+        selecting
+          ? (e) => {
+              e.preventDefault();
+              onToggle?.();
             }
           : undefined
       }
-      className="liquid-glass block rounded-2xl p-4 transition hover:brightness-110"
+      aria-pressed={selecting ? selected : undefined}
+      className={`liquid-glass block rounded-2xl p-4 transition hover:brightness-110 ${
+        selecting ? "relative pl-12" : ""
+      } ${selected ? "ring-2 ring-[#ff5100]" : ""}`}
     >
+      {selecting && (
+        <span
+          aria-hidden
+          className={`absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full flex items-center justify-center ${
+            selected ? "bg-[#ff5100] text-white" : "bg-white/10"
+          }`}
+        >
+          {selected && (
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" className="block">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          )}
+        </span>
+      )}
       <div className="flex flex-wrap items-start gap-x-2 gap-y-1 mb-1.5">
         {post.group && (
           <span className="mt-0.5 shrink-0">
@@ -158,6 +181,15 @@ export default function HomePage() {
   const [teamCount, setTeamCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [noTeam, setNoTeam] = useState(false);
+  // Thread merging (staff): 編集 turns the cards into a selection; 統合 asks which thread to keep.
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [mergeOpen, setMergeOpen] = useState(false);
+  const [keepId, setKeepId] = useState<string | null>(null);
+  const [merging, setMerging] = useState(false);
+  const [mergeError, setMergeError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // The filter controls themselves live in the header's menu, so what they set
   // is shared state rather than this page's.
@@ -188,6 +220,7 @@ export default function HomePage() {
       const teamId = teamsData.some((t: { id: string }) => t.id === activeId) ? activeId : teamsData[0].id;
       const activeTeam = teamsData.find((t: { id: string }) => t.id === teamId) ?? teamsData[0];
       setActiveTeamName(activeTeam?.name ?? null);
+      setIsAdmin(activeTeam?.role === "admin");
       setTeamCount(teamsData.length);
 
       const [postsRes, tagsRes, groupsRes] = await Promise.all([
@@ -213,7 +246,7 @@ export default function HomePage() {
       setLoading(false);
     }
     load();
-  }, [status, setActiveTags, setActiveGroupId]);
+  }, [status, setActiveTags, setActiveGroupId, reloadKey]);
 
   if (status === "loading" || (status === "authenticated" && loading)) {
     return (
@@ -333,8 +366,43 @@ export default function HomePage() {
   // chip row is the only thing saying why the board is shorter than usual.
   const anyFilter = filtering || activeGroup !== null;
 
+  // Merge mode helpers. Selected posts keep the order they were picked in; the first picked is the default to keep.
+  const selectedPosts = selected
+    .map((id) => posts.find((p) => p.id === id))
+    .filter((p): p is Post => !!p);
+  function toggleSelected(id: string) {
+    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  }
+  function stopSelecting() {
+    setSelecting(false);
+    setSelected([]);
+  }
+  function openMerge() {
+    setKeepId(selected[0] ?? null);
+    setMergeError(null);
+    setMergeOpen(true);
+  }
+  async function doMerge() {
+    if (!keepId) return;
+    setMerging(true);
+    setMergeError(null);
+    const res = await fetch("/api/posts/merge", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ targetId: keepId, sourceIds: selected.filter((id) => id !== keepId) }),
+    });
+    setMerging(false);
+    if (!res.ok) {
+      setMergeError((await res.json().catch(() => null))?.error ?? "統合できませんでした");
+      return;
+    }
+    setMergeOpen(false);
+    stopSelecting();
+    setReloadKey((k) => k + 1);
+  }
+
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-8">
+    <div className="px-4 sm:px-8 py-8">
       <div className="flex items-baseline gap-2 mb-6 min-w-0">
         <h1 className="text-2xl font-bold text-neutral-100 shrink-0">
           {activeTags.length > 0
@@ -348,7 +416,21 @@ export default function HomePage() {
             {activeTeamName}
           </span>
         )}
+        {isAdmin && !filtering && filteredPosts.length > 1 && (
+          <button
+            type="button"
+            onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+            className={`ml-auto shrink-0 self-center h-8 px-3 rounded-lg text-sm transition ${
+              selecting ? "bg-white/15 text-neutral-100" : "bg-white/[0.07] text-neutral-300 hover:bg-white/10 hover:text-neutral-100"
+            }`}
+          >
+            {selecting ? "完了" : "編集"}
+          </button>
+        )}
       </div>
+      {selecting && (
+        <p className="-mt-3 mb-5 text-sm text-neutral-400">統合するスレッドを選んでください（2つ以上）</p>
+      )}
 
       {/* What is currently narrowing the board. The controls themselves are in
           the menu, so this row is what tells you a filter is on — and each chip
@@ -525,8 +607,97 @@ export default function HomePage() {
       ) : (
         <div className="space-y-4">
           {filteredPosts.map((post) => (
-            <PostCard key={post.id} post={post} colorMap={colorMap} />
+            <PostCard
+              key={post.id}
+              post={post}
+              colorMap={colorMap}
+              selecting={selecting}
+              selected={selected.includes(post.id)}
+              onToggle={() => toggleSelected(post.id)}
+            />
           ))}
+        </div>
+      )}
+
+      {/* Merge mode's action bar, above the phone tab bar (and the schedule app's menu when embedded). */}
+      {selecting && (
+        <div className="fr-mergebar fixed inset-x-0 z-[55] flex justify-center px-4 pointer-events-none">
+          <div className="pointer-events-auto glass-strong rounded-full pl-5 pr-1.5 h-12 flex items-center gap-3">
+            <span className="text-sm text-neutral-300 tabular-nums whitespace-nowrap">{selected.length} 件選択</span>
+            <button
+              type="button"
+              disabled={selected.length < 2}
+              onClick={openMerge}
+              className="h-9 px-4 rounded-full text-sm font-semibold bg-[#ff5100] text-white transition hover:brightness-110 disabled:bg-white/10 disabled:text-neutral-500"
+            >
+              統合
+            </button>
+          </div>
+        </div>
+      )}
+
+      {mergeOpen && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/60 flex items-end sm:items-center justify-center p-4"
+          onClick={() => !merging && setMergeOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="merge-title"
+            className="glass-strong w-full max-w-md rounded-2xl p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="merge-title" className="text-base font-semibold text-neutral-100 mb-1">
+              スレッドを統合
+            </h2>
+            <p className="text-sm text-neutral-400 mb-4">
+              残すスレッドを選んでください。ほかのスレッドの動画・テキスト・コメントはその後ろに移り、元のスレッドはなくなります。
+            </p>
+            <div className="space-y-2 mb-5 max-h-[45vh] overflow-y-auto">
+              {selectedPosts.map((p) => (
+                <label
+                  key={p.id}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 cursor-pointer transition ${
+                    keepId === p.id ? "bg-white/[0.12]" : "bg-white/[0.04] hover:bg-white/[0.08]"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="keep"
+                    checked={keepId === p.id}
+                    onChange={() => setKeepId(p.id)}
+                    className="accent-[#ff5100] shrink-0"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-sm text-neutral-100 break-words">{p.title}</span>
+                    <span className="block text-xs text-neutral-500">
+                      {p.author.name} · {new Date(p.createdAt).toLocaleDateString("en-US")}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            {mergeError && <p className="text-sm text-red-400 mb-3">{mergeError}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={merging}
+                onClick={() => setMergeOpen(false)}
+                className="h-9 px-4 rounded-lg text-sm text-neutral-300 bg-white/[0.07] hover:bg-white/10 transition"
+              >
+                キャンセル
+              </button>
+              <button
+                type="button"
+                disabled={merging || !keepId}
+                onClick={doMerge}
+                className="h-9 px-4 rounded-lg text-sm font-semibold bg-[#ff5100] text-white hover:brightness-110 transition disabled:opacity-60"
+              >
+                {merging ? "統合中…" : `${selectedPosts.length} 件を統合`}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

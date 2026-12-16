@@ -111,7 +111,7 @@ export default function PostPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <div className="px-4 sm:px-8 py-8">
       <div className="flex items-center justify-between mb-4 print:hidden">
         <Link href="/timeline" className="text-neutral-400 text-sm hover:text-neutral-200 transition">
           ← Back

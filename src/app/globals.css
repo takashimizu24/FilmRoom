@@ -342,3 +342,51 @@ html[data-embed] main {
   html[data-embed] main { padding-top: 0; padding-bottom: 2rem; }
 }
 html[data-embed] [data-signout] { display: none; }
+
+/* The thread-merge bar: above the phone tab bar (or, embedded, the schedule app's bottom menu). */
+.fr-mergebar { bottom: calc(6.25rem + env(safe-area-inset-bottom)); }
+html[data-embed] .fr-mergebar { bottom: calc(6.75rem + env(safe-area-inset-bottom)); }
+@media (min-width: 640px) {
+  .fr-mergebar, html[data-embed] .fr-mergebar { bottom: 1.5rem; }
+}
+
+/* ---------------------------------------------------------------------------
+   Flat, like the Uenohara Sunrise schedule app: solid fills, no outlines, no frosted glass, no glows.
+   The glass classes stay as names (they are used everywhere) but draw a plain surface now. Colours are
+   the schedule app's: #0a0a0a ground, #141414 / #1b1b1b surfaces.
+   --------------------------------------------------------------------------- */
+:root {
+  --flat-1: #141414;
+  --flat-2: #1b1b1b;
+}
+:root[data-theme="light"] {
+  --flat-1: #ffffff;
+  --flat-2: #f3f3f3;
+}
+body {
+  background-image: none !important;
+}
+.glass,
+.glass-strong,
+.liquid-glass,
+:root[data-theme="light"] .liquid-glass {
+  --tw-backdrop-blur: ;
+  --tw-backdrop-saturate: ;
+  --tw-backdrop-brightness: ;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+.glass,
+.liquid-glass {
+  background-color: var(--flat-1) !important;
+}
+.glass-strong {
+  background-color: var(--flat-2) !important;
+}
+.liquid-glass::before,
+.group-border::after {
+  display: none;
+}

@@ -162,7 +162,7 @@ export default function TeamPage() {
     team.memberships.find((m) => m.user.id === session.user?.id)?.role === "admin";
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
+    <div className="px-4 sm:px-8 py-8">
       <div className="glass rounded-xl p-6 mb-6">
         {editingName ? (
           <div className="flex gap-2 mb-2">

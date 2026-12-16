@@ -8,6 +8,9 @@ import { PROXY_SECRET, SCHEDULE_ORIGIN, ensureUser, sunriseOn } from "@/lib/sunr
 
 const AUTH_SECRET = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "";
 const MAX_AGE = 30 * 24 * 60 * 60;
+// Raised when what ensureUser sets up changes (v2: every member in both teams), so sessions signed in before
+// go through it once more instead of keeping the old memberships until their cookie runs out.
+const SETUP_V = 2;
 
 export async function proxy(req: NextRequest) {
   if (!sunriseOn()) return NextResponse.next(); // not switched on: FilmRoom as before
@@ -43,14 +46,14 @@ export async function proxy(req: NextRequest) {
   if (cur) {
     try {
       const t = await decode({ token: cur, secret: AUTH_SECRET, salt: name });
-      if (t && t.member === member && t.id) return NextResponse.next();
+      if (t && t.member === member && t.id && t.v === SETUP_V) return NextResponse.next();
     } catch {}
   }
 
   const user = await ensureUser(member, staff);
   if (!user) return NextResponse.json({ error: "Unknown member" }, { status: 403 });
   const token = await encode({
-    token: { sub: user.id, id: user.id, name: user.name, email: user.email, member },
+    token: { sub: user.id, id: user.id, name: user.name, email: user.email, member, v: SETUP_V },
     secret: AUTH_SECRET,
     salt: name,
     maxAge: MAX_AGE,

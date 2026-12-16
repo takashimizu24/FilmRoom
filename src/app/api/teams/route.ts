@@ -16,7 +16,8 @@ export async function GET() {
     orderBy: { joinedAt: "asc" },
   });
 
-  return Response.json(memberships.map((m) => m.team));
+  // role: whether you can manage the team (staff are admins) — the board shows its merge tool to them.
+  return Response.json(memberships.map((m) => ({ ...m.team, role: m.role })));
 }
 
 export async function POST(request: NextRequest) {
