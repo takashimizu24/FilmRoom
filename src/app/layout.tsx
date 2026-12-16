@@ -7,7 +7,7 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import { themeInitScript } from "@/lib/theme";
 
-const basePathScript = `(function(){var B="/film",f=window.fetch;window.fetch=function(i,o){if(typeof i==="string"&&i.charAt(0)==="/"&&i.charAt(1)!=="/"&&i.indexOf(B+"/")!==0)i=B+i;return f.call(this,i,o)};try{if(window.self!==window.top)document.documentElement.setAttribute("data-embed","")}catch(e){document.documentElement.setAttribute("data-embed","")}})();`;
+const basePathScript = `(function(){var B="/film",f=window.fetch,P={};window.fetch=function(i,o){if(typeof i==="string"&&i.charAt(0)==="/"&&i.charAt(1)!=="/"&&i.indexOf(B+"/")!==0)i=B+i;if(typeof i==="string"&&(!o||(!o.body&&!o.signal&&(!o.method||o.method==="GET")))){var p=P[i];if(!p){p=P[i]=f.call(this,i,o);var d=function(){delete P[i]};p.then(d,d)}return p.then(function(r){return r.clone()})}return f.call(this,i,o)};try{if(window.self!==window.top)document.documentElement.setAttribute("data-embed","")}catch(e){document.documentElement.setAttribute("data-embed","")}})();`;
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -45,7 +45,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {/* FilmRoom runs under /film (inside the schedule app): the app's many fetch("/api/…") calls get
             that prefix here rather than one by one. And inside the schedule app's frame, data-embed lets
-            the layout make room for that app's own bottom menu. */}
+            the layout make room for that app's own bottom menu. Identical GETs still on their way share one
+            request (the header, the badge and the page each ask for /api/teams at once; every request costs
+            a trip through the schedule app's server). Each caller gets its own copy of the response. */}
         <script dangerouslySetInnerHTML={{ __html: basePathScript }} />
         <SessionProvider>
           <BoardFilterProvider>
