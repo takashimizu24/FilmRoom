@@ -169,13 +169,19 @@ function PostCard({
           <span className="fr-wd">{wd}</span>
         </span>
         {/* The group in full (names are long, in English): its own column on a PC, over the title on a phone. */}
-        <span className="fr-kind" style={{ color: label }}>{kind}</span>
+        <span className="fr-side">
+          <span className="fr-kind" style={{ color: label }}>{kind}</span>
+          <span className="fr-by fr-by-pc">
+            <PersonGlyph />
+            {post.author.name}
+          </span>
+        </span>
         <span className={`fr-main${post.tags.length > 0 ? " has-tags" : ""}`}>
           <span className="fr-k2" style={{ color: label }}>{kind}</span>
           <span className="fr-title">{post.title}</span>
           {post.tags.length > 0 && (
             <span className="fr-tags">
-              {post.tags.map((t) => {
+              {post.tags.slice(0, 3).map((t) => {
                 const c = t.color ?? colorMap?.get(t.name) ?? null;
                 return (
                   <span key={t.id ?? t.name} className={`fr-tag${/[\u3000-\u9fff\uff00-\uffef]/.test(t.name) ? " is-ja" : ""}`} style={c ? { color: c, backgroundColor: hexAlpha(c, 0.14) ?? undefined } : undefined}>
@@ -183,16 +189,13 @@ function PostCard({
                   </span>
                 );
               })}
+              {post.tags.length > 3 && <span className="fr-more">+{post.tags.length - 3}</span>}
             </span>
           )}
           <span className="fr-by fr-by-m">
             <PersonGlyph />
             {post.author.name}
           </span>
-        </span>
-        <span className="fr-by fr-by-pc">
-          <PersonGlyph />
-          {post.author.name}
         </span>
         <span className="fr-counts">
           {counts.map(([G, n, name]) => (

@@ -422,8 +422,8 @@ body {
 .fr-card {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) minmax(0, 180px) 64px;
-  grid-template-areas: "kind main by counts";
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 64px;
+  grid-template-areas: "side main counts";
   align-items: center;
   column-gap: 22px;
   min-height: 72px;
@@ -459,7 +459,7 @@ body {
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
-.fr-kind { grid-area: kind; }
+.fr-side { grid-area: side; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
 .fr-main { grid-area: main; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .fr-title, .fr-by { font-family: var(--font-barlow), "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; }
 .fr-title { font-size: 14px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
@@ -477,7 +477,8 @@ body {
   line-height: 1;
   white-space: nowrap;
 }
-.fr-by { grid-area: by; display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12.5px; color: var(--fr-mute); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-more { display: inline-flex; align-items: center; height: 20px; font-size: 11.5px; font-weight: 600; color: var(--fr-mute); }
+.fr-by { display: flex; max-width: 100%; align-items: center; gap: 4px; min-width: 0; font-size: 12.5px; color: var(--fr-mute); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fr-by-m { display: none; }
 .fr-pin { width: 11.9px; height: 11.9px; flex: none; color: var(--ac); }
 .fr-counts {
@@ -504,19 +505,32 @@ body {
 @media (max-width: 639px) {
   .fr-row { grid-template-columns: minmax(0, 1fr); }
   .fr-date { display: none; }
+  /* The date panel is its own box: the same space (--fr-p) left and right of the date, and again from the
+     panel to the main text. */
   .fr-card {
-    grid-template-columns: 48px minmax(0, 1fr) 54px;
+    --fr-p: 14px;
+    grid-template-columns: calc(var(--fr-p) * 2 + 47.4px) minmax(0, 1fr) 54px;
     grid-template-areas: "d main counts";
     align-items: center;
-    column-gap: 16px;
+    column-gap: calc(var(--fr-p) - 0.13px);
     min-height: 76px;
-    padding: 12px 0 12px 14px;
-    background: linear-gradient(var(--fr-panel), var(--fr-panel)) 0 0 / 70px 100% no-repeat, var(--fr-card);
+    padding: 12px 0 12px 0;
   }
-  .fr-card.has-check { padding-left: 46px; background: linear-gradient(var(--fr-panel), var(--fr-panel)) 0 0 / 102px 100% no-repeat, var(--fr-card); }
-  .fr-check { left: 13px; }
-  .fr-dt { grid-area: d; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
-  .fr-kind { display: none; }
+  .fr-card.has-check { padding-left: 40px; }
+  .fr-check { left: 10px; }
+  .fr-dt {
+    grid-area: d;
+    align-self: stretch;
+    margin: -12px 0;
+    display: grid;
+    align-content: center;
+    justify-content: center;
+    justify-items: start;
+    border-radius: 10px 0 0 10px;
+    background: var(--fr-panel);
+  }
+  .fr-card.has-check .fr-dt { border-radius: 0; }
+  .fr-side { display: none; }
   .fr-k2 { display: block; font-size: 11px; }
   .fr-main { gap: 6px; }
   .fr-by-pc { display: none; }
@@ -529,17 +543,19 @@ body {
    chip (Japanese sits higher in the line than Latin). */
 .fr-tag { padding-bottom: 0.34px; }
 .fr-tag.is-ja { padding-top: 2.67px; padding-bottom: 0; }
-.fr-dt, .fr-date { transform: translateY(-0.23px); }
+.fr-date { transform: translateY(-0.23px); }
 @media (min-width: 640px) {
   .fr-date { margin-left: 1.38px; }
-  .fr-pin { transform: translateY(0.32px); }
+  .fr-pin { transform: translate(-1.48px, 0.32px); }
 }
-@media (max-width: 639px) { .fr-pin { transform: translateY(-0.22px); } }
+@media (max-width: 639px) {
+  .fr-pin { transform: translate(-1.37px, -0.22px); }
+  /* The date's ink centred in its panel (its box carries the letter-spacing on the right). */
+  .fr-dt > span { transform: translate(1.4px, -0.26px); }
+}
 /* Centred in the card on the ink: the group, the title (with or without its tags), the poster, the counts. */
 .fr-counts > span { transform: translateY(0.19px); }
 @media (min-width: 640px) {
-  .fr-kind { transform: translateY(-0.31px); }
-  .fr-by-pc { transform: translateY(-0.3px); }
   .fr-main { transform: translateY(0.5px); }
   .fr-main.has-tags { transform: translateY(-1.51px); }
 }
