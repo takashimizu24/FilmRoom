@@ -627,3 +627,19 @@ body {
 
 /* The phone header's magnifier: its ink (lens + handle) centred in the button. */
 header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0.33px); }
+
+/* Tags in Barlow Condensed, light (400), the group label's size; Japanese falls back to Hiragino. */
+.fr-tag, .fr-more {
+  font-family: var(--font-barlow), "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+}
+.fr-tag, .fr-tag.is-ja { padding-top: 0; padding-bottom: 0; }
+/* On the ink: Latin tags centre on "#" and the capitals; Japanese ones on the kana. Sides even. */
+.fr-tag { padding-left: 6.37px; padding-right: 7.83px; }
+.fr-tag.is-ja { padding-top: 1.44px; }
+.fr-more { transform: translateY(-0.51px); }
+/* "+N" centred on the tag beside it. */
+.fr-more { transform: translateY(0.24px); }
+@media (max-width: 639px) { .fr-tt .fr-more { transform: translateY(-0.73px); } }
