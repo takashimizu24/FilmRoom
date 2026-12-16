@@ -73,28 +73,36 @@ const dayKey = (iso: string) => {
 };
 
 const VideoGlyph = () => (
-  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="block">
+  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="block">
     <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" />
   </svg>
 );
 const ImageGlyph = () => (
-  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinejoin="round" aria-hidden className="block">
+  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinejoin="round" aria-hidden className="block">
     <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
     <path d="M4 17l5-5 4 4 2.5-2.5L20 18" />
   </svg>
 );
 const CommentGlyph = () => (
-  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="block">
+  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="block">
     <path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
   </svg>
 );
 
-// A post row on the board, laid out like the schedule app's list: the date on the left (weekday in the
-// team colour, shown once per day), then the card — the group as a coloured label, the title with who
-// posted it, and a darker panel on the right with the counts of videos, images and comments.
+const PersonGlyph = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="fr-pin">
+    <circle cx="12" cy="8" r="3.6" />
+    <path d="M5 20.5c.8-3.7 3.6-5.8 7-5.8s6.2 2.1 7 5.8" />
+  </svg>
+);
+
+// A post row on the board, built like a row of the schedule app's list: the date and a ring on the
+// timeline rail (weekday and ring in the team colour; the date once per day on a PC), then the card —
+// the group as a coloured label, the time it was posted, the title, who posted it, and a darker panel on
+// the right with the counts of videos, images and comments. On a phone the date and ring move into the
+// card's left panel and the time, title and poster stack, as the schedule does.
 function PostCard({
   post,
-  colorMap,
   accent,
   showDate = true,
   selecting = false,
@@ -102,10 +110,10 @@ function PostCard({
   onToggle,
 }: {
   post: Post;
-  colorMap: Map<string, string | null>;
+  colorMap?: Map<string, string | null>;
   /** The team colour (men's orange, women's blue), as in the schedule app. */
   accent: string;
-  /** The first post of its day carries the date; the rest of that day leave the column empty. */
+  /** On a PC the first post of its day carries the date; the rest of that day leave the column empty. */
   showDate?: boolean;
   /** Merge mode: the card toggles a selection instead of opening the post. */
   selecting?: boolean;
@@ -114,25 +122,26 @@ function PostCard({
 }) {
   const { videos, images } = getMediaCounts(post.blocks);
   const d = new Date(post.createdAt);
+  const md = `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, "0")}`;
+  const wd = WD[d.getDay()];
+  const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   const label = post.group ? post.group.color ?? accent : "var(--fr-mute)";
+  const kind = post.group?.name ?? "Post";
   const counts: [() => React.ReactElement, number, string][] = [
     [VideoGlyph, videos, "動画"],
     [ImageGlyph, images, "画像"],
     [CommentGlyph, post._count.messages, "コメント"],
   ];
   return (
-    <div className="fr-row">
-      <div className="fr-date" aria-hidden={!showDate}>
+    <div className="fr-row" style={{ ["--ac" as string]: accent }}>
+      <div className="fr-date">
         {showDate && (
           <>
-            <span className="fr-md">
-              {d.getMonth() + 1}.{String(d.getDate()).padStart(2, "0")}
-            </span>
-            <span className="fr-wd" style={{ color: accent }}>
-              {WD[d.getDay()]}
-            </span>
+            <span className="fr-md">{md}</span>
+            <span className="fr-wd">{wd}</span>
           </>
         )}
+        {showDate && <i className="fr-node" aria-hidden />}
       </div>
       <Link
         href={`/posts/${post.id}`}
@@ -148,10 +157,7 @@ function PostCard({
         className={`fr-card ${selecting ? "has-check" : ""} ${selected ? "is-selected" : ""}`}
       >
         {selecting && (
-          <span
-            aria-hidden
-            className={`fr-check ${selected ? "bg-[#ff5100] text-white" : "bg-white/10"}`}
-          >
+          <span aria-hidden className={`fr-check ${selected ? "bg-[#ff5100] text-white" : "bg-white/10"}`}>
             {selected && (
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" className="block">
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -159,28 +165,24 @@ function PostCard({
             )}
           </span>
         )}
-        <span className="fr-kind" style={{ color: label }}>
-          {post.group?.name ?? "Post"}
+        <i className="fr-nd" aria-hidden />
+        {/* Phone: the date block inside the card (label, date, weekday). */}
+        <span className="fr-dt">
+          <span className="fr-k2" style={{ color: label }}>{kind}</span>
+          <span className="fr-md">{md}</span>
+          <span className="fr-wd">{wd}</span>
         </span>
-        <span className="fr-main">
-          <span className="fr-title">{post.title}</span>
-          <span className="fr-sub">
-            <span>{post.author.name}</span>
-            {post.tags.length > 0 && (
-              <TagList
-                tags={post.tags.map((t) => ({
-                  name: t.name,
-                  color: t.color ?? colorMap.get(t.name) ?? null,
-                }))}
-                max={2}
-              />
-            )}
-          </span>
+        <span className="fr-kind" style={{ color: label }}>{kind}</span>
+        <span className="fr-tm">{hm}</span>
+        <span className="fr-title">{post.title}</span>
+        <span className="fr-by">
+          <PersonGlyph />
+          {post.author.name}
         </span>
         <span className="fr-counts">
           {counts.map(([G, n, name]) => (
-            <span key={name} className={n > 0 ? "" : "is-zero"} aria-label={`${name} ${n}`}>
-              <G />
+            <span key={name} aria-label={`${name} ${n}`}>
+              <i><G /></i>
               <b>{n}</b>
             </span>
           ))}
@@ -564,7 +566,7 @@ export default function HomePage() {
                 <h2 className="text-sm font-semibold text-neutral-400 mb-3">
                   ポスト <span className="text-neutral-600">({matchedPosts.length})</span>
                 </h2>
-                <div className="space-y-4">
+                <div className="fr-list">
                   {matchedPosts.map((post) => (
                     <PostCard key={post.id} post={post} colorMap={colorMap} accent={accent} />
                   ))}
@@ -655,7 +657,7 @@ export default function HomePage() {
           )}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="fr-list">
           {filteredPosts.map((post, i) => (
             <PostCard
               key={post.id}

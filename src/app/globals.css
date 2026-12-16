@@ -392,8 +392,8 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   The board's post rows, after the schedule app's list: date column, then a card with the group as a
-   coloured label, the title, and a darker count panel on the right. Values are the schedule app's.
+   The board's post rows, measured off the schedule app's list (.tl / .sl): a 180px date column with the
+   rail and ring, then the card — label 64, time 46, title 1fr, poster .7fr, counts 64, 22px apart.
    --------------------------------------------------------------------------- */
 :root {
   --fr-card: #222220;
@@ -401,6 +401,8 @@ body {
   --fr-ink: #f2efea;
   --fr-mute: #8e8a84;
   --fr-count: #d9d4cc;
+  --fr-rail: rgba(242, 239, 234, 0.22);
+  --fr-ground: #0a0a0a;
 }
 :root[data-theme="light"] {
   --fr-card: #ffffff;
@@ -408,32 +410,55 @@ body {
   --fr-ink: #141414;
   --fr-mute: #77736d;
   --fr-count: #3b3a37;
+  --fr-rail: rgba(20, 20, 20, 0.18);
+  --fr-ground: #f5f5f4;
 }
-.fr-row {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 20px;
-  align-items: center;
+.fr-list { position: relative; display: flex; flex-direction: column; gap: 16px; }
+.fr-list::before {
+  content: "";
+  position: absolute;
+  left: 152px;
+  top: -24px;
+  bottom: -24px;
+  width: 1px;
+  background: linear-gradient(transparent, var(--fr-rail) 40px, var(--fr-rail) calc(100% - 40px), transparent);
+  pointer-events: none;
 }
+.fr-row { position: relative; display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; }
 .fr-date {
+  position: relative;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  justify-content: center;
+  padding-right: 50px;
   font-family: var(--font-barlow), sans-serif;
   font-weight: 700;
   line-height: 1;
 }
-.fr-md { font-size: 26px; letter-spacing: 0.02em; color: var(--fr-ink); }
-.fr-wd { margin-top: 4px; font-size: 12px; letter-spacing: 0.02em; }
+.fr-md { font-family: var(--font-barlow), sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.02em; color: var(--fr-ink); line-height: 1; }
+.fr-wd { font-family: var(--font-barlow), sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.02em; color: var(--ac); line-height: 1; margin-top: 6px; }
+.fr-node {
+  position: absolute;
+  left: 145px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin-top: -7.5px;
+  border-radius: 50%;
+  background: var(--fr-ground);
+  box-shadow: inset 0 0 0 3px var(--ac), 0 0 0 5px var(--fr-ground);
+}
 .fr-card {
   position: relative;
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) 64px;
-  grid-template-areas: "kind main counts";
+  grid-template-columns: 64px 46px minmax(0, 1fr) minmax(0, 0.7fr) 64px;
+  grid-template-areas: "kind tm ti by counts";
   align-items: center;
-  column-gap: 14px;
+  column-gap: 22px;
   min-height: 72px;
-  padding-left: 24px;
+  padding: 12px 0 12px 24px;
   border-radius: 10px;
   background: var(--fr-card);
   color: var(--fr-ink);
@@ -453,8 +478,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 1;
 }
-.fr-kind {
+.fr-nd, .fr-dt { display: none; }
+.fr-kind, .fr-k2 {
   grid-area: kind;
   font-family: var(--font-barlow), "Hiragino Sans", sans-serif;
   font-size: 12px;
@@ -465,17 +492,17 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.fr-main { grid-area: main; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 0; }
-.fr-title { font-size: 14px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
-.fr-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: var(--fr-mute); }
+.fr-tm { grid-area: tm; font-family: var(--font-barlow), sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0.02em; line-height: 1; }
+.fr-title { grid-area: ti; font-size: 14px; font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
+.fr-by { grid-area: by; display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12.5px; color: var(--fr-mute); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-pin { width: 11.9px; height: 11.9px; flex: none; color: var(--ac); }
 .fr-counts {
   grid-area: counts;
   align-self: stretch;
+  margin: -12px 0;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 0 0 0 16px;
   border-radius: 0 10px 10px 0;
   background: var(--fr-panel);
   color: var(--fr-count);
@@ -483,37 +510,85 @@ body {
   font-size: 13px;
   font-weight: 700;
 }
-.fr-counts > span { display: flex; align-items: center; gap: 6px; line-height: 13px; }
-.fr-counts > span.is-zero { opacity: 0.4; }
+.fr-counts { flex-direction: column; gap: 4.5px; }
+.fr-counts > span { display: flex; align-items: center; gap: 3px; height: 13px; line-height: 13px; }
+.fr-counts i { width: 11px; height: 11px; display: flex; align-items: center; justify-content: center; }
 .fr-counts b { font-weight: 700; }
 
-/* Phone: the date sits above its day's cards, and the label moves over the title. */
+/* Phone, as the schedule's list on a phone: the date block and the ring sit in the card's lighter left
+   panel (100.65px, the rail through it), the time, title and poster stack, the counts on the right. */
 @media (max-width: 639px) {
-  .fr-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .fr-date { flex-direction: row; align-items: baseline; gap: 8px; padding-left: 4px; }
-  .fr-date[aria-hidden="true"] { display: none; }
-  .fr-md { font-size: 22px; }
-  .fr-wd { margin-top: 0; }
+  .fr-list::before { left: 39.5px; }
+  .fr-row { grid-template-columns: minmax(0, 1fr); }
+  .fr-date { display: none; }
   .fr-card {
-    grid-template-columns: minmax(0, 1fr) 52px;
-    grid-template-areas: "kind counts" "main counts";
-    padding-left: 16px;
+    grid-template-columns: 48.65px minmax(0, 1fr) 54px;
+    grid-template-areas: "d tm counts" "d ti counts" "d by counts";
+    column-gap: 24px;
     row-gap: 0;
+    align-items: center;
+    min-height: 76px;
+    padding: 10px 0 10px 40px;
+    background:
+      linear-gradient(transparent, rgba(242, 239, 234, 0.32) 30%, rgba(242, 239, 234, 0.32) 70%, transparent) 22px 50% / 1px 64% no-repeat,
+      linear-gradient(var(--fr-panel), var(--fr-panel)) 0 0 / 100.65px 100% no-repeat,
+      var(--fr-card);
   }
-  .fr-card.has-check { padding-left: 48px; }
-  .fr-check { left: 16px; }
-  .fr-kind { padding-top: 12px; }
-  .fr-main { padding: 2px 0 12px; }
-  .fr-counts { grid-row: 1 / span 2; padding-left: 12px; }
+  .fr-card.has-check { padding-left: 40px; }
+  .fr-card.has-check .fr-nd { display: none; }
+  .fr-check { left: 13px; }
+  .fr-nd {
+    display: block;
+    position: absolute;
+    left: 17px;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    margin-top: -5.5px;
+    border-radius: 50%;
+    background: var(--fr-panel);
+    box-shadow: inset 0 0 0 2.5px var(--ac), 0 0 0 4px var(--fr-panel);
+  }
+  .fr-dt { grid-area: d; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .fr-k2 { font-size: 11px; max-width: 100%; line-height: 1; margin-bottom: 5px; }
+  .fr-dt .fr-wd { margin-top: 5px; }
+  .fr-kind { display: none; }
+  .fr-tm { font-size: 18px; }
+  .fr-title { line-height: 1.5; margin-top: 4px; }
+  .fr-by { font-size: 11px; line-height: 16px; margin-top: 2px; }
+  .fr-pin { width: 10.5px; height: 10.5px; }
+  .fr-counts { margin: -10px 0; }
 }
-/* The label sits on the title's baseline, as the schedule's kind label sits on the event's line. */
-.fr-card { align-items: baseline; }
-.fr-check { align-self: center; }
-@media (max-width: 639px) { .fr-card { align-items: start; } }
-/* Optical centring, measured on the ink: the title-and-author block, the date and the counts. */
+/* The schedule's list sets its titles and venue in Barlow Condensed with Hiragino for the Japanese. */
+.fr-title, .fr-by { font-family: var(--font-barlow), "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; }
+.fr-title { letter-spacing: normal; }
+/* Measured against the schedule's own row (same title, same card size) and set to match. */
 @media (min-width: 640px) {
-  .fr-main { padding: 15.84px 0 8.16px; }
-  .fr-counts { padding-top: 0.86px; }
-  .fr-date { transform: translateY(-1.82px); }
+  .fr-kind { transform: translateY(-0.3px); }
+  .fr-tm { transform: translateY(-0.91px); }
+  .fr-date .fr-wd { margin-top: 1.4px; }
+  .fr-date { transform: translateY(-1.9px); }
 }
-@media (max-width: 639px) { .fr-counts { padding-top: 0.88px; } }
+@media (max-width: 639px) {
+  .fr-title { line-height: 17px; margin-top: 3px; }
+  .fr-by { margin-top: 1.83px; }
+}
+@media (min-width: 640px) { .fr-date .fr-node { margin-top: -5.6px; } }
+/* Phone: the schedule sets its date block and the three lines on tight line boxes (0.7em); the title
+   keeps a real line height (it can wrap), with its margins taking up the difference. */
+@media (max-width: 639px) {
+  .fr-k2 { line-height: 7.7px; margin-bottom: 6px; }
+  .fr-dt .fr-md { line-height: 18.2px; }
+  .fr-dt .fr-wd { line-height: 8.4px; margin-top: 6px; }
+  .fr-tm { line-height: 12.6px; }
+  .fr-title { line-height: 17px; margin-top: 7.6px; }
+  .fr-by { line-height: 7.7px; margin-top: 6.6px; }
+}
+@media (max-width: 639px) {
+  .fr-k2 { transform: translateY(0.2px); }
+  .fr-tm { transform: translateY(0.14px); }
+  .fr-title { transform: translateY(-0.28px); }
+  .fr-by { transform: translateY(-0.36px); }
+  .fr-dt .fr-md { transform: translateY(-0.3px); }
+  .fr-dt .fr-wd { transform: translateY(0.3px); }
+}
