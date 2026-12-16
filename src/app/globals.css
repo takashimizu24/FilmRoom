@@ -390,3 +390,130 @@ body {
 .group-border::after {
   display: none;
 }
+
+/* ---------------------------------------------------------------------------
+   The board's post rows, after the schedule app's list: date column, then a card with the group as a
+   coloured label, the title, and a darker count panel on the right. Values are the schedule app's.
+   --------------------------------------------------------------------------- */
+:root {
+  --fr-card: #222220;
+  --fr-panel: #2b2b29;
+  --fr-ink: #f2efea;
+  --fr-mute: #8e8a84;
+  --fr-count: #d9d4cc;
+}
+:root[data-theme="light"] {
+  --fr-card: #ffffff;
+  --fr-panel: #efede8;
+  --fr-ink: #141414;
+  --fr-mute: #77736d;
+  --fr-count: #3b3a37;
+}
+.fr-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.fr-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-barlow), sans-serif;
+  font-weight: 700;
+  line-height: 1;
+}
+.fr-md { font-size: 26px; letter-spacing: 0.02em; color: var(--fr-ink); }
+.fr-wd { margin-top: 4px; font-size: 12px; letter-spacing: 0.02em; }
+.fr-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 64px;
+  grid-template-areas: "kind main counts";
+  align-items: center;
+  column-gap: 14px;
+  min-height: 72px;
+  padding-left: 24px;
+  border-radius: 10px;
+  background: var(--fr-card);
+  color: var(--fr-ink);
+  transition: filter 0.15s;
+}
+.fr-card:hover { filter: brightness(1.12); }
+.fr-card.has-check { padding-left: 54px; }
+.fr-card.is-selected { box-shadow: 0 0 0 2px #ff5100; }
+.fr-check {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fr-kind {
+  grid-area: kind;
+  font-family: var(--font-barlow), "Hiragino Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fr-main { grid-area: main; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 0; }
+.fr-title { font-size: 14px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.fr-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: var(--fr-mute); }
+.fr-counts {
+  grid-area: counts;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 0 0 16px;
+  border-radius: 0 10px 10px 0;
+  background: var(--fr-panel);
+  color: var(--fr-count);
+  font-family: var(--font-barlow), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+.fr-counts > span { display: flex; align-items: center; gap: 6px; line-height: 13px; }
+.fr-counts > span.is-zero { opacity: 0.4; }
+.fr-counts b { font-weight: 700; }
+
+/* Phone: the date sits above its day's cards, and the label moves over the title. */
+@media (max-width: 639px) {
+  .fr-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .fr-date { flex-direction: row; align-items: baseline; gap: 8px; padding-left: 4px; }
+  .fr-date[aria-hidden="true"] { display: none; }
+  .fr-md { font-size: 22px; }
+  .fr-wd { margin-top: 0; }
+  .fr-card {
+    grid-template-columns: minmax(0, 1fr) 52px;
+    grid-template-areas: "kind counts" "main counts";
+    padding-left: 16px;
+    row-gap: 0;
+  }
+  .fr-card.has-check { padding-left: 48px; }
+  .fr-check { left: 16px; }
+  .fr-kind { padding-top: 12px; }
+  .fr-main { padding: 2px 0 12px; }
+  .fr-counts { grid-row: 1 / span 2; padding-left: 12px; }
+}
+/* The label sits on the title's baseline, as the schedule's kind label sits on the event's line. */
+.fr-card { align-items: baseline; }
+.fr-check { align-self: center; }
+@media (max-width: 639px) { .fr-card { align-items: start; } }
+/* Optical centring, measured on the ink: the title-and-author block, the date and the counts. */
+@media (min-width: 640px) {
+  .fr-main { padding: 15.84px 0 8.16px; }
+  .fr-counts { padding-top: 0.86px; }
+  .fr-date { transform: translateY(-1.82px); }
+}
+@media (max-width: 639px) { .fr-counts { padding-top: 0.88px; } }

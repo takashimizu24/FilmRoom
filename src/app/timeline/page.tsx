@@ -66,79 +66,127 @@ function isMedia(block: Block): boolean {
   );
 }
 
-// A post row on the board. Shared by the default list and the "ポスト" section
-// of the filtered/search results.
+const WD = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const dayKey = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+};
+
+const VideoGlyph = () => (
+  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="block">
+    <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" />
+  </svg>
+);
+const ImageGlyph = () => (
+  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinejoin="round" aria-hidden className="block">
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+    <path d="M4 17l5-5 4 4 2.5-2.5L20 18" />
+  </svg>
+);
+const CommentGlyph = () => (
+  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="block">
+    <path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
+  </svg>
+);
+
+// A post row on the board, laid out like the schedule app's list: the date on the left (weekday in the
+// team colour, shown once per day), then the card — the group as a coloured label, the title with who
+// posted it, and a darker panel on the right with the counts of videos, images and comments.
 function PostCard({
   post,
   colorMap,
+  accent,
+  showDate = true,
   selecting = false,
   selected = false,
   onToggle,
 }: {
   post: Post;
   colorMap: Map<string, string | null>;
+  /** The team colour (men's orange, women's blue), as in the schedule app. */
+  accent: string;
+  /** The first post of its day carries the date; the rest of that day leave the column empty. */
+  showDate?: boolean;
   /** Merge mode: the card toggles a selection instead of opening the post. */
   selecting?: boolean;
   selected?: boolean;
   onToggle?: () => void;
 }) {
   const { videos, images } = getMediaCounts(post.blocks);
+  const d = new Date(post.createdAt);
+  const label = post.group ? post.group.color ?? accent : "var(--fr-mute)";
+  const counts: [() => React.ReactElement, number, string][] = [
+    [VideoGlyph, videos, "動画"],
+    [ImageGlyph, images, "画像"],
+    [CommentGlyph, post._count.messages, "コメント"],
+  ];
   return (
-    <Link
-      href={`/posts/${post.id}`}
-      onClick={
-        selecting
-          ? (e) => {
-              e.preventDefault();
-              onToggle?.();
-            }
-          : undefined
-      }
-      aria-pressed={selecting ? selected : undefined}
-      className={`liquid-glass block rounded-2xl p-4 transition hover:brightness-110 ${
-        selecting ? "relative pl-12" : ""
-      } ${selected ? "ring-2 ring-[#ff5100]" : ""}`}
-    >
-      {selecting && (
-        <span
-          aria-hidden
-          className={`absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full flex items-center justify-center ${
-            selected ? "bg-[#ff5100] text-white" : "bg-white/10"
-          }`}
-        >
-          {selected && (
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" className="block">
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          )}
-        </span>
-      )}
-      <div className="flex flex-wrap items-start gap-x-2 gap-y-1 mb-1.5">
-        {post.group && (
-          <span className="mt-0.5 shrink-0">
-            <GroupBadge group={post.group} />
+    <div className="fr-row">
+      <div className="fr-date" aria-hidden={!showDate}>
+        {showDate && (
+          <>
+            <span className="fr-md">
+              {d.getMonth() + 1}.{String(d.getDate()).padStart(2, "0")}
+            </span>
+            <span className="fr-wd" style={{ color: accent }}>
+              {WD[d.getDay()]}
+            </span>
+          </>
+        )}
+      </div>
+      <Link
+        href={`/posts/${post.id}`}
+        onClick={
+          selecting
+            ? (e) => {
+                e.preventDefault();
+                onToggle?.();
+              }
+            : undefined
+        }
+        aria-pressed={selecting ? selected : undefined}
+        className={`fr-card ${selecting ? "has-check" : ""} ${selected ? "is-selected" : ""}`}
+      >
+        {selecting && (
+          <span
+            aria-hidden
+            className={`fr-check ${selected ? "bg-[#ff5100] text-white" : "bg-white/10"}`}
+          >
+            {selected && (
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" className="block">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            )}
           </span>
         )}
-        <h2 className="text-base font-semibold text-neutral-100 break-words min-w-0">{post.title}</h2>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500">
-        <span>{post.author.name}</span>
-        <span>·</span>
-        <time>{new Date(post.createdAt).toLocaleDateString("en-US")}</time>
-        {videos > 0 && <span>🎬 {videos}</span>}
-        {images > 0 && <span>🖼 {images}</span>}
-        {post._count.messages > 0 && <span>💬 {post._count.messages}</span>}
-        {post.tags.length > 0 && (
-          <TagList
-            tags={post.tags.map((t) => ({
-              name: t.name,
-              color: t.color ?? colorMap.get(t.name) ?? null,
-            }))}
-            max={2}
-          />
-        )}
-      </div>
-    </Link>
+        <span className="fr-kind" style={{ color: label }}>
+          {post.group?.name ?? "Post"}
+        </span>
+        <span className="fr-main">
+          <span className="fr-title">{post.title}</span>
+          <span className="fr-sub">
+            <span>{post.author.name}</span>
+            {post.tags.length > 0 && (
+              <TagList
+                tags={post.tags.map((t) => ({
+                  name: t.name,
+                  color: t.color ?? colorMap.get(t.name) ?? null,
+                }))}
+                max={2}
+              />
+            )}
+          </span>
+        </span>
+        <span className="fr-counts">
+          {counts.map(([G, n, name]) => (
+            <span key={name} className={n > 0 ? "" : "is-zero"} aria-label={`${name} ${n}`}>
+              <G />
+              <b>{n}</b>
+            </span>
+          ))}
+        </span>
+      </Link>
+    </div>
   );
 }
 
@@ -365,6 +413,8 @@ export default function HomePage() {
   // but it does have to be visible — with the group tabs now in the menu, the
   // chip row is the only thing saying why the board is shorter than usual.
   const anyFilter = filtering || activeGroup !== null;
+  // The schedule app's team colours: women's blue, otherwise (men's) orange.
+  const accent = /女|women|ladies/i.test(activeTeamName ?? "") ? "#5979ff" : "#ff5100";
 
   // Merge mode helpers. Selected posts keep the order they were picked in; the first picked is the default to keep.
   const selectedPosts = selected
@@ -516,7 +566,7 @@ export default function HomePage() {
                 </h2>
                 <div className="space-y-4">
                   {matchedPosts.map((post) => (
-                    <PostCard key={post.id} post={post} colorMap={colorMap} />
+                    <PostCard key={post.id} post={post} colorMap={colorMap} accent={accent} />
                   ))}
                 </div>
               </section>
@@ -606,11 +656,13 @@ export default function HomePage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredPosts.map((post) => (
+          {filteredPosts.map((post, i) => (
             <PostCard
               key={post.id}
               post={post}
               colorMap={colorMap}
+              accent={accent}
+              showDate={i === 0 || dayKey(filteredPosts[i - 1].createdAt) !== dayKey(post.createdAt)}
               selecting={selecting}
               selected={selected.includes(post.id)}
               onToggle={() => toggleSelected(post.id)}

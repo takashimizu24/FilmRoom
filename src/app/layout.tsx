@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Geist, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import SessionProvider from "@/components/SessionProvider";
 import { BoardFilterProvider } from "@/components/BoardFilterContext";
@@ -13,6 +13,9 @@ const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
+
+// Dates, labels and counts in Barlow Condensed, as in the schedule app's list.
+const barlow = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-barlow", display: "swap" });
 
 export const metadata: Metadata = {
   title: "FilmRoom",
@@ -38,7 +41,7 @@ export default function RootLayout({
   return (
     // The init script below sets `data-theme` on <html> before React hydrates,
     // so the attribute is expected to differ from the server-rendered markup.
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${geistSans.variable} ${barlow.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col font-[family-name:var(--font-geist-sans)]">
         {/* First thing in the body, so the chosen theme is in place before the
             page paints rather than flashing dark and then correcting. */}
