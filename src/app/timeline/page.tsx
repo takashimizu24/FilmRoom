@@ -96,11 +96,10 @@ const PersonGlyph = () => (
   </svg>
 );
 
-// A post row on the board, built like a row of the schedule app's list: the date and a ring on the
-// timeline rail (weekday and ring in the team colour; the date once per day on a PC), then the card —
-// the group as a coloured label, the time it was posted, the title, who posted it, and a darker panel on
-// the right with the counts of videos, images and comments. On a phone the date and ring move into the
-// card's left panel and the time, title and poster stack, as the schedule does.
+// A post row on the board, in the manner of the schedule app's list: the date (weekday in the team
+// colour; once per day on a PC), then the card — the group as a coloured label, the title, who posted
+// it, and a darker panel on the right with the counts of videos, images and comments. On a phone the
+// date block moves into the card's lighter left panel and the title and poster stack.
 function PostCard({
   post,
   accent,
@@ -124,7 +123,6 @@ function PostCard({
   const d = new Date(post.createdAt);
   const md = `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, "0")}`;
   const wd = WD[d.getDay()];
-  const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   const label = post.group ? post.group.color ?? accent : "var(--fr-mute)";
   const kind = post.group?.name ?? "Post";
   const counts: [() => React.ReactElement, number, string][] = [
@@ -141,7 +139,6 @@ function PostCard({
             <span className="fr-wd">{wd}</span>
           </>
         )}
-        {showDate && <i className="fr-node" aria-hidden />}
       </div>
       <Link
         href={`/posts/${post.id}`}
@@ -165,7 +162,6 @@ function PostCard({
             )}
           </span>
         )}
-        <i className="fr-nd" aria-hidden />
         {/* Phone: the date block inside the card (label, date, weekday). */}
         <span className="fr-dt">
           <span className="fr-k2" style={{ color: label }}>{kind}</span>
@@ -173,7 +169,6 @@ function PostCard({
           <span className="fr-wd">{wd}</span>
         </span>
         <span className="fr-kind" style={{ color: label }}>{kind}</span>
-        <span className="fr-tm">{hm}</span>
         <span className="fr-title">{post.title}</span>
         <span className="fr-by">
           <PersonGlyph />
