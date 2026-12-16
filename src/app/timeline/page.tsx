@@ -102,6 +102,7 @@ const PersonGlyph = () => (
 // date block moves into the card's lighter left panel and the title and poster stack.
 function PostCard({
   post,
+  colorMap,
   accent,
   showDate = true,
   selecting = false,
@@ -162,15 +163,34 @@ function PostCard({
             )}
           </span>
         )}
-        {/* Phone: the date block inside the card (label, date, weekday). */}
+        {/* Phone: the date block inside the card. */}
         <span className="fr-dt">
-          <span className="fr-k2" style={{ color: label }}>{kind}</span>
           <span className="fr-md">{md}</span>
           <span className="fr-wd">{wd}</span>
         </span>
+        {/* The group in full (names are long, in English): its own column on a PC, over the title on a phone. */}
         <span className="fr-kind" style={{ color: label }}>{kind}</span>
-        <span className="fr-title">{post.title}</span>
-        <span className="fr-by">
+        <span className={`fr-main${post.tags.length > 0 ? " has-tags" : ""}`}>
+          <span className="fr-k2" style={{ color: label }}>{kind}</span>
+          <span className="fr-title">{post.title}</span>
+          {post.tags.length > 0 && (
+            <span className="fr-tags">
+              {post.tags.map((t) => {
+                const c = t.color ?? colorMap?.get(t.name) ?? null;
+                return (
+                  <span key={t.id ?? t.name} className={`fr-tag${/[\u3000-\u9fff\uff00-\uffef]/.test(t.name) ? " is-ja" : ""}`} style={c ? { color: c, backgroundColor: hexAlpha(c, 0.14) ?? undefined } : undefined}>
+                    #{t.name}
+                  </span>
+                );
+              })}
+            </span>
+          )}
+          <span className="fr-by fr-by-m">
+            <PersonGlyph />
+            {post.author.name}
+          </span>
+        </span>
+        <span className="fr-by fr-by-pc">
           <PersonGlyph />
           {post.author.name}
         </span>
