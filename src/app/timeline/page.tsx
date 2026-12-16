@@ -67,10 +67,6 @@ function isMedia(block: Block): boolean {
 }
 
 const WD = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-const dayKey = (iso: string) => {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-};
 
 const VideoGlyph = () => (
   <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="block">
@@ -89,6 +85,43 @@ const CommentGlyph = () => (
   </svg>
 );
 
+// The schedule's practices, tournaments and games that link to a FilmRoom post. FilmRoom runs inside the
+// schedule app (under /film), so its event list is on the same origin; outside it there is none.
+type EventMark = { kind: string; md: string; wd: string; sub?: string; color: string; date: string };
+const TEAM_COLOR: Record<string, string> = { men: "#ff5100", women: "#5979ff", both: "#c9c4bc" };
+type SchedGame = { date?: string; opp?: string; film?: string };
+type SchedEvent = { kind?: string; team?: string; title?: string; start?: string; film?: string; matches?: SchedGame[] };
+const postIdOf = (url?: string) => url?.match(/\/posts\/([A-Za-z0-9_-]+)/)?.[1];
+function markFor(kind: string, date: string, team: string | undefined, sub?: string): EventMark {
+  const [y, m, dd] = date.split("-").map(Number);
+  const wd = WD[new Date(y, (m || 1) - 1, dd || 1).getDay()];
+  return { kind, md: `${m}.${String(dd).padStart(2, "0")}`, wd, sub, color: TEAM_COLOR[team ?? ""] ?? TEAM_COLOR.men, date };
+}
+async function loadEventMarks(): Promise<Map<string, EventMark>> {
+  const out = new Map<string, EventMark>();
+  try {
+    const res = await fetch(`${window.location.origin}/api/data`, { credentials: "same-origin" });
+    if (!res.ok) return out;
+    const data = (await res.json()) as { events?: SchedEvent[] };
+    for (const e of data.events ?? []) {
+      if (!e.start) continue;
+      const add = (url: string | undefined, mark: EventMark) => {
+        const id = postIdOf(url);
+        // the earliest event wins when one post is linked from several
+        if (id && (!out.has(id) || out.get(id)!.date > mark.date)) out.set(id, mark);
+      };
+      const kind = e.kind === "tournament" ? "Tournament" : e.kind === "practice" ? "Practice" : e.kind ?? "Event";
+      add(e.film, markFor(kind, e.start, e.team, e.kind === "tournament" ? e.title : undefined));
+      for (const g of e.matches ?? []) {
+        if (g.film) add(g.film, markFor("Game", g.date || e.start, e.team, g.opp ? `vs ${g.opp}` : e.title));
+      }
+    }
+  } catch {
+    // not inside the schedule app, or it could not answer: no marks
+  }
+  return out;
+}
+
 const PersonGlyph = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="fr-pin">
     <circle cx="12" cy="8" r="3.6" />
@@ -96,34 +129,33 @@ const PersonGlyph = () => (
   </svg>
 );
 
-// A post row on the board, in the manner of the schedule app's list: the date (weekday in the team
-// colour; once per day on a PC), then the card — the group as a coloured label, the title, who posted
-// it, and a darker panel on the right with the counts of videos, images and comments. On a phone the
-// date block moves into the card's lighter left panel and the title and poster stack.
+// A post row on the board, in the manner of the schedule app's list: the group as a coloured label with
+// who posted it and when (2026.12.20) under it, the title and tags, the practice / tournament / game it
+// belongs to (from the schedule, in that team's colour), and a darker panel with the counts of videos,
+// images and comments. On a phone it all stacks beside the counts.
 function PostCard({
   post,
   colorMap,
   accent,
-  showDate = true,
   selecting = false,
   selected = false,
   onToggle,
+  ev,
 }: {
   post: Post;
   colorMap?: Map<string, string | null>;
   /** The team colour (men's orange, women's blue), as in the schedule app. */
   accent: string;
-  /** On a PC the first post of its day carries the date; the rest of that day leave the column empty. */
-  showDate?: boolean;
   /** Merge mode: the card toggles a selection instead of opening the post. */
   selecting?: boolean;
   selected?: boolean;
   onToggle?: () => void;
+  /** The schedule's event this post is linked from, if any. */
+  ev?: EventMark;
 }) {
   const { videos, images } = getMediaCounts(post.blocks);
   const d = new Date(post.createdAt);
-  const md = `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, "0")}`;
-  const wd = WD[d.getDay()];
+  const posted = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
   const label = post.group ? post.group.color ?? accent : "var(--fr-mute)";
   const kind = post.group?.name ?? "Post";
   const counts: [() => React.ReactElement, number, string][] = [
@@ -133,14 +165,6 @@ function PostCard({
   ];
   return (
     <div className="fr-row" style={{ ["--ac" as string]: accent }}>
-      <div className="fr-date">
-        {showDate && (
-          <>
-            <span className="fr-md">{md}</span>
-            <span className="fr-wd">{wd}</span>
-          </>
-        )}
-      </div>
       <Link
         href={`/posts/${post.id}`}
         onClick={
@@ -163,20 +187,22 @@ function PostCard({
             )}
           </span>
         )}
-        {/* Phone: the date block inside the card. */}
-        <span className="fr-dt">
-          <span className="fr-md">{md}</span>
-          <span className="fr-wd">{wd}</span>
-        </span>
         {/* The group in full (names are long, in English): its own column on a PC, over the title on a phone. */}
         <span className="fr-side">
           <span className="fr-kind" style={{ color: label }}>{kind}</span>
           <span className="fr-by fr-by-pc">
             <PersonGlyph />
-            {post.author.name}
+            <span className="fr-nm">{post.author.name}</span>
+            <time className="fr-at">{posted}</time>
           </span>
         </span>
-        <span className={`fr-main${post.tags.length > 0 ? " has-tags" : ""}`}>
+        <span className={`fr-main${post.tags.length > 0 ? " has-tags" : ""}${ev ? " has-ev" : ""}`}>
+          {ev && (
+            <span className="fr-ev-m" style={{ ["--ec" as string]: ev.color }}>
+              <b>{ev.kind}</b> {ev.md} {ev.wd}
+              {ev.sub && <span> · {ev.sub}</span>}
+            </span>
+          )}
           <span className="fr-k2" style={{ color: label }}>{kind}</span>
           <span className="fr-title">{post.title}</span>
           {post.tags.length > 0 && (
@@ -194,8 +220,22 @@ function PostCard({
           )}
           <span className="fr-by fr-by-m">
             <PersonGlyph />
-            {post.author.name}
+            <span className="fr-nm">{post.author.name}</span>
+            <time className="fr-at">{posted}</time>
           </span>
+        </span>
+        {/* The practice, tournament or game this post is linked from in the schedule, in its team colour. */}
+        <span className={`fr-ev${ev?.sub ? " has-sub" : ""}`} style={ev ? { ["--ec" as string]: ev.color } : undefined}>
+          {ev && (
+            <>
+              <span className="fr-ev-k">{ev.kind}</span>
+              <span className="fr-ev-d">
+                {ev.md}
+                <small>{ev.wd}</small>
+              </span>
+              {ev.sub && <span className="fr-ev-s">{ev.sub}</span>}
+            </>
+          )}
         </span>
         <span className="fr-counts">
           {counts.map(([G, n, name]) => (
@@ -258,6 +298,11 @@ export default function HomePage() {
   const [merging, setMerging] = useState(false);
   const [mergeError, setMergeError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [eventMarks, setEventMarks] = useState<Map<string, EventMark>>(new Map());
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    loadEventMarks().then(setEventMarks);
+  }, [status]);
 
   // The filter controls themselves live in the header's menu, so what they set
   // is shared state rather than this page's.
@@ -586,7 +631,7 @@ export default function HomePage() {
                 </h2>
                 <div className="fr-list">
                   {matchedPosts.map((post) => (
-                    <PostCard key={post.id} post={post} colorMap={colorMap} accent={accent} />
+                    <PostCard key={post.id} post={post} colorMap={colorMap} accent={accent} ev={eventMarks.get(post.id)} />
                   ))}
                 </div>
               </section>
@@ -676,13 +721,13 @@ export default function HomePage() {
         </div>
       ) : (
         <div className="fr-list">
-          {filteredPosts.map((post, i) => (
+          {filteredPosts.map((post) => (
             <PostCard
               key={post.id}
               post={post}
               colorMap={colorMap}
               accent={accent}
-              showDate={i === 0 || dayKey(filteredPosts[i - 1].createdAt) !== dayKey(post.createdAt)}
+              ev={eventMarks.get(post.id)}
               selecting={selecting}
               selected={selected.includes(post.id)}
               onToggle={() => toggleSelected(post.id)}

@@ -415,15 +415,11 @@ body {
   --fr-tag-ink: #4b4945;
 }
 .fr-list { display: flex; flex-direction: column; gap: 16px; }
-.fr-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 18px; align-items: center; }
-.fr-date { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
-.fr-md { font-family: var(--font-barlow), sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.02em; color: var(--fr-ink); line-height: 18.2px; }
-.fr-wd { font-family: var(--font-barlow), sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.02em; color: var(--ac); line-height: 8.4px; margin-top: 6px; }
 .fr-card {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 64px;
-  grid-template-areas: "side main counts";
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 150px 64px;
+  grid-template-areas: "side main ev counts";
   align-items: center;
   column-gap: 22px;
   min-height: 72px;
@@ -449,7 +445,7 @@ body {
   justify-content: center;
   z-index: 1;
 }
-.fr-dt, .fr-k2 { display: none; }
+.fr-k2, .fr-ev-m { display: none; }
 .fr-kind, .fr-k2 {
   font-family: var(--font-barlow), "Hiragino Sans", sans-serif;
   font-size: 13px;
@@ -501,37 +497,21 @@ body {
 .fr-counts i { width: 11px; height: 11px; display: flex; align-items: center; justify-content: center; }
 .fr-counts b { font-weight: 700; }
 
-/* Phone: the date in the card's lighter left panel; the group, title, tags and poster stack. */
+/* Phone: everything stacks beside the counts; the event mark is a line over the group. */
 @media (max-width: 639px) {
-  .fr-row { grid-template-columns: minmax(0, 1fr); }
-  .fr-date { display: none; }
-  /* The date panel is its own box: the same space (--fr-p) left and right of the date, and again from the
-     panel to the main text. */
   .fr-card {
-    --fr-p: 14px;
-    grid-template-columns: calc(var(--fr-p) * 2 + 47.4px) minmax(0, 1fr) 54px;
-    grid-template-areas: "d main counts";
+    grid-template-columns: minmax(0, 1fr) 54px;
+    grid-template-areas: "main counts";
     align-items: center;
-    column-gap: calc(var(--fr-p) - 0.13px);
+    column-gap: 14px;
     min-height: 76px;
-    padding: 12px 0 12px 0;
+    padding: 12px 0 12px 16px;
   }
-  .fr-card.has-check { padding-left: 40px; }
-  .fr-check { left: 10px; }
-  .fr-dt {
-    grid-area: d;
-    align-self: stretch;
-    margin: -12px 0;
-    display: grid;
-    align-content: center;
-    justify-content: center;
-    justify-items: start;
-    border-radius: 10px 0 0 10px;
-    background: var(--fr-panel);
-  }
-  .fr-card.has-check .fr-dt { border-radius: 0; }
-  .fr-side { display: none; }
+  .fr-card.has-check { padding-left: 46px; }
+  .fr-check { left: 14px; }
+  .fr-side, .fr-ev { display: none; }
   .fr-k2 { display: block; font-size: 11px; }
+  .fr-ev-m { display: block; }
   .fr-main { gap: 6px; }
   .fr-by-pc { display: none; }
   .fr-by-m { display: flex; font-size: 11px; line-height: 14px; }
@@ -543,15 +523,11 @@ body {
    chip (Japanese sits higher in the line than Latin). */
 .fr-tag { padding-bottom: 0.34px; }
 .fr-tag.is-ja { padding-top: 2.67px; padding-bottom: 0; }
-.fr-date { transform: translateY(-0.23px); }
 @media (min-width: 640px) {
-  .fr-date { margin-left: 1.38px; }
   .fr-pin { transform: translate(-1.48px, 0.32px); }
 }
 @media (max-width: 639px) {
   .fr-pin { transform: translate(-1.37px, -0.22px); }
-  /* The date's ink centred in its panel (its box carries the letter-spacing on the right). */
-  .fr-dt > span { transform: translate(1.4px, -0.26px); }
 }
 /* Centred in the card on the ink: the group, the title (with or without its tags), the poster, the counts. */
 .fr-counts > span { transform: translateY(0.19px); }
@@ -560,3 +536,26 @@ body {
   .fr-main.has-tags { transform: translateY(-1.51px); }
 }
 @media (max-width: 639px) { .fr-main { transform: translateY(-0.47px); } }
+
+/* The poster and the day it was posted, side by side. */
+.fr-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fr-at { flex: none; margin-left: 8px; font-family: var(--font-barlow), sans-serif; font-weight: 600; letter-spacing: 0.02em; }
+
+/* The schedule event a post belongs to: kind in the team colour, the day large, then the opponent or
+   tournament. */
+.fr-ev { grid-area: ev; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.fr-ev-k { font-family: var(--font-barlow), sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ec); line-height: 1; }
+.fr-ev-d { font-family: var(--font-barlow), sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; line-height: 1; color: var(--fr-ink); }
+.fr-ev-d small { margin-left: 5px; font-size: 11px; color: var(--ec); }
+.fr-ev-s { max-width: 100%; font-size: 11px; line-height: 1.3; color: var(--fr-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-ev-m { font-family: var(--font-barlow), "Hiragino Sans", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: var(--fr-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-ev-m b { color: var(--ec); text-transform: uppercase; margin-right: 2px; }
+.fr-ev-m span { color: var(--fr-mute); font-weight: 600; }
+@media (max-width: 639px) { .fr-ev { display: none; } }
+/* Centred on the ink: the event column (with or without its second line), and on a phone the stack
+   that starts with the event line. */
+@media (min-width: 640px) {
+  .fr-ev { transform: translateY(-0.26px); }
+  .fr-ev.has-sub { transform: translateY(0.42px); }
+}
+@media (max-width: 639px) { .fr-main.has-ev { transform: translateY(-1.6px); } }
