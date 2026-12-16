@@ -328,14 +328,8 @@ body {
 }
 
 /* Inside the Uenohara Sunrise schedule app (html[data-embed]): that app's own bottom menu floats over the
-   bottom of the frame, so FilmRoom's tab bar moves up under the header and the page leaves room at the
-   bottom. Signing out is the schedule app's job. */
-html[data-embed] .fr-bottomnav {
-  top: calc(3.5rem + 0.5rem);
-  bottom: auto !important;
-}
+   bottom of the frame, so the page leaves room at the bottom. Signing out is the schedule app's job. */
 html[data-embed] main {
-  padding-top: 4.25rem;
   padding-bottom: 7.5rem;
 }
 @media (min-width: 640px) {
@@ -343,8 +337,8 @@ html[data-embed] main {
 }
 html[data-embed] [data-signout] { display: none; }
 
-/* The thread-merge bar: above the phone tab bar (or, embedded, the schedule app's bottom menu). */
-.fr-mergebar { bottom: calc(6.25rem + env(safe-area-inset-bottom)); }
+/* The thread-merge bar: at the bottom (embedded, above the schedule app's bottom menu). */
+.fr-mergebar { bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
 html[data-embed] .fr-mergebar { bottom: calc(6.75rem + env(safe-area-inset-bottom)); }
 @media (min-width: 640px) {
   .fr-mergebar, html[data-embed] .fr-mergebar { bottom: 1.5rem; }
@@ -630,3 +624,6 @@ body {
   .fr-tt .fr-title { margin-right: 7px; }
 }
 @media (max-width: 639px) { .fr-main.has-ev { transform: translateY(-1.55px); } }
+
+/* The phone header's magnifier: its ink (lens + handle) centred in the button. */
+header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0.33px); }

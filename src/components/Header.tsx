@@ -121,11 +121,11 @@ export default function Header() {
                   </>
                 )}
 
-                {/* Notifications — desktop only (phones use the bottom nav). */}
+                {/* Notifications. The header carries all of FilmRoom's navigation (the logo is home, ＋ posts). */}
                 <Link
                   href="/notifications"
                   aria-label="お知らせ"
-                  className={`hidden sm:inline-flex relative items-center justify-center h-9 w-9 rounded-lg transition shrink-0 ${
+                  className={`inline-flex relative items-center justify-center h-9 w-9 rounded-lg transition shrink-0 ${
                     pathname === "/notifications"
                       ? "bg-black/[0.07] text-black"
                       : "text-black/60 hover:text-black hover:bg-black/5"
