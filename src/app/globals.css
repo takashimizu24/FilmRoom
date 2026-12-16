@@ -601,3 +601,32 @@ body {
   .fr-main.has-ev { transform: translateY(1.08px); }
 }
 .fr-ev-m { padding: 2.25px 7px 3.75px; }
+
+/* Title + tags: stacked on a PC; on a phone one flow (tags right after the title), two lines at most.
+   The bottom line (poster / date, then the schedule event) is a single line; the event gives way first. */
+.fr-tt { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+@media (max-width: 639px) {
+  .fr-tt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    line-height: 22px;
+  }
+  .fr-tt .fr-title { display: inline; line-height: 22px; }
+  .fr-tt .fr-tags { display: inline; }
+  .fr-tt .fr-tag, .fr-tt .fr-more { display: inline-flex; vertical-align: 1px; margin-left: 5px; }
+  .fr-tt .fr-title + .fr-tags > :first-child { margin-left: 7px; }
+  .fr-by-m { flex-wrap: nowrap; white-space: nowrap; min-width: 0; overflow: hidden; }
+  .fr-by-m .fr-nm { flex: 0 1 auto; }
+  .fr-by-m .fr-ev-m { flex: 0 1 auto; min-width: 0; margin-left: 8px; align-self: center; }
+  .fr-main.has-ev { transform: none; }
+}
+@media (max-width: 639px) {
+  .fr-by-m .fr-nm { flex: none; }
+  .fr-tt .fr-tag, .fr-tt .fr-more { margin-left: 0; margin-right: 5px; }
+  .fr-tt .fr-title + .fr-tags > :first-child { margin-left: 0; }
+  .fr-tt .fr-title { margin-right: 7px; }
+}
+@media (max-width: 639px) { .fr-main.has-ev { transform: translateY(-1.55px); } }

@@ -190,13 +190,9 @@ function PostCard({
           </span>
         </span>
         <span className={`fr-main${post.tags.length > 0 ? " has-tags" : ""}${ev ? " has-ev" : ""}`}>
-          {ev && (
-            <span className="fr-ev-m" style={{ ["--ec" as string]: ev.color }}>
-              <b>{ev.kind}</b> {ev.md} {ev.wd}
-              {ev.sub && <span> · {ev.sub}</span>}
-            </span>
-          )}
           <span className="fr-k2" style={{ color: label }}>{kind}</span>
+          {/* Title then tags; on a phone they run on in one flow, two lines at most. */}
+          <span className="fr-tt">
           <span className="fr-title">{post.title}</span>
           {post.tags.length > 0 && (
             <span className="fr-tags">
@@ -211,10 +207,18 @@ function PostCard({
               {post.tags.length > 3 && <span className="fr-more">+{post.tags.length - 3}</span>}
             </span>
           )}
+          </span>
+          {/* Phone: poster / date, then the schedule event, on one line. */}
           <span className="fr-by fr-by-m">
             <span className="fr-nm">{post.author.name}</span>
             <span className="fr-sep" aria-hidden>/</span>
             <time className="fr-at">{posted}</time>
+            {ev && (
+              <span className="fr-ev-m" style={{ ["--ec" as string]: ev.color }}>
+                <b>{ev.kind}</b> {ev.md} {ev.wd}
+                {ev.sub && <span> · {ev.sub}</span>}
+              </span>
+            )}
           </span>
         </span>
         {/* The practice, tournament or game this post is linked from in the schedule, in its team colour. */}
