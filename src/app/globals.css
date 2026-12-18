@@ -386,39 +386,40 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   The board's post rows, in the manner of the schedule app's list. A card: the group on a band across
-   the top (tinted with the group's colour), under it the poster / date, the title with its tags, the
-   schedule event the post belongs to, and the counts panel down the right-hand side.
+   The board's post rows. A card: a band across the full width in the group's colour (the group on the
+   left, poster / date on the right); under it the title with its tags, and the counts column; on a PC
+   the schedule event is a tinted column beside the counts, on a phone a tinted area across the bottom
+   (left out when the post belongs to no event).
    --------------------------------------------------------------------------- */
 :root {
-  --fr-card: #2e2e2b;
-  --fr-panel: #383835;
-  --fr-ink: #f2efea;
-  --fr-mute: #8e8a84;
-  --fr-count: #d9d4cc;
-  --fr-tag-ink: #bdb8b0;
+  --fr-card: #363633;
+  --fr-panel: #4b4b47;
+  --fr-ink: #ffffff;
+  --fr-mute: #b3aea6;
+  --fr-count: #ffffff;
+  --fr-tag-ink: #e2ded7;
 }
 :root[data-theme="light"] {
-  --page-bg: #ececea;
+  --page-bg: #e4e3df;
   --fr-card: #ffffff;
-  --fr-panel: #f4f3ef;
-  --fr-ink: #141414;
-  --fr-mute: #77736d;
-  --fr-count: #3b3a37;
-  --fr-tag-ink: #4b4945;
+  --fr-panel: #cfcdc6;
+  --fr-ink: #0c0c0c;
+  --fr-mute: #67635d;
+  --fr-count: #111111;
+  --fr-tag-ink: #3b3a37;
 }
 .fr-list { display: flex; flex-direction: column; gap: 16px; }
 
-/* PC: band over [poster | title + tags | event], the counts panel down the whole right side. */
 .fr-card {
   --pl: 24px;
+  --pr: 16px;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 222px) minmax(0, 1fr) 150px 64px;
+  grid-template-columns: minmax(0, 1fr) 170px 64px;
   grid-template-rows: auto 1fr;
   grid-template-areas:
-    "band band band counts"
-    "side main ev counts";
+    "band band band"
+    "main ev counts";
   border-radius: 10px;
   background: var(--fr-card);
   color: var(--fr-ink);
@@ -442,11 +443,23 @@ body {
   z-index: 1;
 }
 
+/* The band: group (left, may wrap) and poster / date (right, one line), each centred in it. */
 .fr-band {
   grid-area: band;
-  padding: 7px 16px 7px var(--pl);
-  background: color-mix(in srgb, var(--gc) 16%, var(--fr-card));
-  color: var(--gc);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 30px;
+  padding: 6px var(--pr) 6px var(--pl);
+  background: var(--gc);
+  color: var(--gt);
+}
+.fr-band.is-plain { --gc: #4a4a46; --gt: #f2efea; }
+:root[data-theme="light"] .fr-band.is-plain { --gc: #d6d4ce; --gt: #2a2926; }
+.fr-gn {
+  flex: 1 1 auto;
+  min-width: 0;
   font-family: var(--font-barlow), "Hiragino Sans", sans-serif;
   font-size: 13px;
   font-weight: 700;
@@ -455,13 +468,30 @@ body {
   line-height: 16px;
   overflow-wrap: anywhere;
 }
-.fr-side { grid-area: side; align-self: center; padding: 14px 22px 14px var(--pl); min-width: 0; }
-.fr-main { grid-area: main; align-self: center; display: flex; flex-direction: column; gap: 8px; padding: 14px 22px 14px 0; min-width: 0; }
+.fr-by {
+  display: flex;
+  align-items: baseline;
+  flex: none;
+  max-width: 55%;
+  min-width: 0;
+  font-family: var(--font-barlow), "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--gt);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fr-by > * { opacity: 0.85; }
+.fr-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fr-at { flex: none; letter-spacing: 0.02em; }
+.fr-sep { flex: none; margin: 0 3px; }
+.fr-by .fr-sep { opacity: 0.6; }
 
-.fr-title, .fr-by { font-family: var(--font-barlow), "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; }
-.fr-title { font-size: 14px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.fr-main { grid-area: main; align-self: center; display: flex; flex-direction: column; min-width: 0; padding: 14px 22px 14px var(--pl); }
+.fr-title { font-family: var(--font-barlow), "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; font-size: 15px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
 
-/* Tags: plain words in Barlow Condensed, light, in the tag's colour; no chip. */
+/* Tags: plain words in Barlow Condensed, light, in the tag's colour. */
 .fr-tt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fr-tags { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 2px; }
 .fr-tag, .fr-more {
@@ -475,21 +505,14 @@ body {
 }
 .fr-more { color: var(--fr-mute); }
 
-/* Poster / date: one face, one size, a slash with a half-width space of clearance either side. */
-.fr-by { display: flex; align-items: baseline; max-width: 100%; min-width: 0; font-size: 12.5px; font-weight: 500; color: var(--fr-mute); line-height: 18px; white-space: nowrap; overflow: hidden; }
-.fr-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.fr-at { flex: none; letter-spacing: 0.02em; }
-.fr-sep { flex: none; opacity: 0.7; margin: 0 3px; }
-.fr-by-m { display: none; }
-
-/* The schedule event: a panel tinted with its team colour. */
+/* PC: the schedule event as a tinted column. */
 .fr-ev { grid-area: ev; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; min-width: 0; padding: 0 16px; }
-.fr-ev.is-set { background: color-mix(in srgb, var(--ec) 16%, var(--fr-card)); }
+.fr-ev.is-set { background: color-mix(in srgb, var(--ec) 24%, var(--fr-card)); }
 .fr-ev-k { font-family: var(--font-barlow), sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ec); line-height: 1; }
 .fr-ev-d { font-family: var(--font-barlow), sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; line-height: 1; color: var(--fr-ink); }
 .fr-ev-d small { margin-left: 5px; font-size: 11px; color: var(--ec); }
 .fr-ev-s { max-width: 100%; font-size: 11px; line-height: 1.3; color: var(--fr-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fr-ev-m { display: none; }
+.fr-foot { display: none; }
 
 .fr-counts {
   grid-area: counts;
@@ -508,21 +531,24 @@ body {
 .fr-counts i { width: 11px; height: 11px; display: flex; align-items: center; justify-content: center; }
 .fr-counts b { font-weight: 700; }
 
-/* Phone: band over [title + tags (two lines at most) / poster / date · event (one line)], counts right. */
+/* Phone: band / [title + tags (two lines at most) | counts] / event area. */
 @media (max-width: 639px) {
   .fr-card {
     --pl: 16px;
+    --pr: 14px;
     grid-template-columns: minmax(0, 1fr) 54px;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
     grid-template-areas:
-      "band counts"
-      "main counts";
+      "band band"
+      "main counts"
+      "foot foot";
   }
   .fr-card.has-check { --pl: 46px; }
   .fr-check { left: 14px; }
-  .fr-band { padding: 6px 14px 6px var(--pl); }
-  .fr-side, .fr-ev { display: none; }
-  .fr-main { gap: 6px; padding: 10px 14px 12px var(--pl); }
+  .fr-band { min-height: 28px; padding-top: 5px; padding-bottom: 5px; gap: 12px; }
+  .fr-by { font-size: 12px; }
+  .fr-ev { display: none; }
+  .fr-main { padding: 11px 14px 11px var(--pl); }
   .fr-tt {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -534,130 +560,15 @@ body {
   .fr-tt .fr-title { display: inline; line-height: 22px; margin-right: 8px; }
   .fr-tt .fr-tags { display: inline; }
   .fr-tt .fr-tag, .fr-tt .fr-more { display: inline; margin-right: 8px; line-height: 22px; }
-  .fr-by-pc { display: none; }
-  .fr-by-m { display: flex; align-items: center; font-size: 12px; line-height: 20px; }
-  .fr-by-m .fr-nm { flex: none; max-width: 60%; }
-  .fr-ev-m {
-    display: inline-flex;
-    align-items: center;
-    flex: 0 1 auto;
-    min-width: 0;
-    height: 20px;
-    margin-left: 10px;
-    padding: 0 7px;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--ec) 18%, var(--fr-card));
-    font-family: var(--font-barlow), sans-serif;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 20px;
-    color: var(--fr-ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .fr-ev-m > * { flex: none; }
-  .fr-ev-m b { color: var(--ec); text-transform: uppercase; margin-right: 4px; }
-  .fr-ev-m span { color: var(--fr-mute); font-weight: 600; margin-left: 3px; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
-}
-
-/* The phone header's magnifier: its ink (lens + handle) centred in the button. */
-header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0.33px); }
-
-/* Measured on the ink. The group's capitals centred in the band; each part centred in the area under
-   it; the phone's event chip with its capitals centred, and the poster / date on the chip's centre. */
-.fr-band { padding-top: 6.55px; padding-bottom: 7.45px; }
-.fr-side { transform: translateY(-0.55px); }
-.fr-main { transform: translateY(0.55px); }
-.fr-ev > * { transform: translateY(-0.25px); }
-.fr-ev.has-sub > * { transform: translateY(0.42px); }
-@media (max-width: 639px) {
-  .fr-band { padding-top: 5.55px; padding-bottom: 6.45px; }
-  .fr-ev-m { padding-bottom: 1.48px; }
-  .fr-by-m .fr-nm, .fr-by-m .fr-sep, .fr-by-m .fr-at { position: relative; top: -0.74px; }
-  .fr-main { transform: translateY(1.36px); }
-  .fr-main.has-ev { transform: translateY(-1.01px); }
-}
-@media (max-width: 639px) {
-  .fr-ev-m { padding-left: 7.11px; padding-right: 6.89px; }
-  .fr-band { padding-left: calc(var(--pl) - 0.3px); }
-  .fr-by-m { margin-left: -0.2px; }
-}
-
-/* Crisper: lighter cards on the near-black ground, a darker counts column for contrast, the group band
-   and the phone's event chip in solid colour (ink picked per colour), whiter type. */
-:root {
-  --fr-card: #363633;
-  --fr-panel: #262624;
-  --fr-ink: #ffffff;
-  --fr-mute: #b3aea6;
-  --fr-count: #f2efea;
-  --fr-tag-ink: #e2ded7;
-}
-:root[data-theme="light"] {
-  --page-bg: #e4e3df;
-  --fr-card: #ffffff;
-  --fr-panel: #ecebe6;
-  --fr-ink: #0c0c0c;
-  --fr-mute: #67635d;
-  --fr-count: #1c1b19;
-  --fr-tag-ink: #3b3a37;
-}
-.fr-band { background: var(--gc); color: var(--gt); letter-spacing: 0.04em; }
-.fr-band.is-plain { background: #4a4a46; color: #f2efea; }
-:root[data-theme="light"] .fr-band.is-plain { background: #d6d4ce; color: #2a2926; }
-.fr-title { font-size: 15px; }
-.fr-ev.is-set { background: color-mix(in srgb, var(--ec) 24%, var(--fr-card)); }
-@media (max-width: 639px) {
-  .fr-ev-m { background: var(--ec); color: var(--et); }
-  .fr-ev-m b { color: var(--et); }
-  .fr-ev-m span { color: var(--et); opacity: 0.8; font-weight: 600; }
-}
-.fr-band { letter-spacing: 0.02em; }
-
-/* The counts column stands apart from both the card and the ground. */
-:root { --fr-panel: #4b4b47; --fr-count: #ffffff; }
-:root[data-theme="light"] { --fr-panel: #cfcdc6; --fr-count: #111111; }
-
-/* Phone: a footer area across the bottom, as the band is across the top — poster / date on the left,
-   the schedule event on the right; tinted with the event's team colour when there is one. */
-.fr-foot { display: none; }
-@media (max-width: 639px) {
-  .fr-card {
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas:
-      "band counts"
-      "main counts"
-      "foot counts";
-  }
-  .fr-main { padding: 10px 14px 10px var(--pl); transform: none; }
-  .fr-main.has-ev { transform: none; }
   .fr-foot {
     grid-area: foot;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-width: 0;
-    padding: 5px 12px 5px var(--pl);
-    background: color-mix(in srgb, #000 22%, var(--fr-card));
-  }
-  :root[data-theme="light"] .fr-foot { background: color-mix(in srgb, #000 5%, var(--fr-card)); }
-  .fr-foot.has-ev { background: color-mix(in srgb, var(--ec) 24%, var(--fr-card)); }
-  .fr-foot .fr-by-m { display: flex; align-items: baseline; flex: none; max-width: 55%; margin: 0; font-size: 12px; line-height: 18px; }
-  .fr-by-m .fr-nm, .fr-by-m .fr-sep, .fr-by-m .fr-at { position: static; top: auto; }
-  .fr-foot .fr-ev-m {
-    display: flex;
     align-items: baseline;
     gap: 5px;
-    flex: 0 1 auto;
     min-width: 0;
-    height: auto;
-    margin: 0;
-    padding: 0;
-    border-radius: 0;
-    background: none;
+    min-height: 28px;
+    padding: 5px var(--pr) 5px var(--pl);
+    background: color-mix(in srgb, var(--ec) 24%, var(--fr-card));
     font-family: var(--font-barlow), sans-serif;
     font-size: 12px;
     font-weight: 700;
@@ -667,17 +578,35 @@ header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0
     white-space: nowrap;
     overflow: hidden;
   }
-  .fr-foot .fr-ev-m b { flex: none; margin: 0; color: var(--ec); text-transform: uppercase; }
-  .fr-foot .fr-ev-m i { flex: none; font-style: normal; }
-  .fr-foot .fr-ev-m span { flex: 0 1 auto; min-width: 0; margin: 0; opacity: 1; color: var(--fr-mute); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .fr-foot b { flex: none; color: var(--ec); text-transform: uppercase; }
+  .fr-foot i { flex: none; font-style: normal; }
+  .fr-foot span { flex: 0 1 auto; min-width: 0; color: var(--fr-mute); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 }
-@media (max-width: 639px) { .fr-foot { padding-top: 4.26px; padding-bottom: 5.74px; } }
+
+/* The phone header's magnifier: its ink (lens + handle) centred in the button. */
+header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0.33px); }
+
+/* Measured on the ink: the group's capitals and the poster / date each centred in the band, the date's
+   ink as far from the right edge as the text is from the left; the title area centred under the band;
+   the event centred in its area. */
+.fr-band { padding-left: calc(var(--pl) - 0.3px); }
+.fr-gn { position: relative; top: -0.45px; }
+.fr-by { position: relative; top: -0.56px; }
+.fr-card { --pr: 23.6px; }
+.fr-main { transform: translateY(0.58px); }
+.fr-main.has-tags { transform: translateY(0.41px); }
+.fr-ev > * { transform: translateY(-0.26px); }
+.fr-ev.has-sub > * { transform: translateY(0.42px); }
 @media (max-width: 639px) {
+  .fr-card {
+    --pr: 15.6px;
+    grid-template-areas:
+      "band band"
+      "main counts"
+      "foot counts";
+  }
+  .fr-by { top: -0.74px; }
+  .fr-foot { padding-top: 4.26px; padding-bottom: 5.74px; padding-left: calc(var(--pl) - 0.2px); }
   .fr-main { transform: translateY(0.2px); }
   .fr-main.has-tags { transform: translateY(0.91px); }
-  .fr-foot { padding-right: 15.28px; }
-}
-@media (max-width: 639px) {
-  .fr-main.has-ev { transform: translateY(0.2px); }
-  .fr-main.has-tags.has-ev { transform: translateY(0.91px); }
 }

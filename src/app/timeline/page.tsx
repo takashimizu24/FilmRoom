@@ -180,15 +180,14 @@ function PostCard({
             )}
           </span>
         )}
-        {/* The group in full (names are long, in English) on a band across the top, tinted with its colour. */}
+        {/* A band across the top in the group's colour: the group (names are long, in English) on the left,
+            who posted it and when on the right. */}
         <span
           className={`fr-band${post.group ? "" : " is-plain"}`}
           style={post.group ? { ["--gc" as string]: label, ["--gt" as string]: inkOn(label) } : undefined}
         >
-          {kind}
-        </span>
-        <span className="fr-side">
-          <span className="fr-by fr-by-pc">
+          <span className="fr-gn">{kind}</span>
+          <span className="fr-by">
             <span className="fr-nm">{post.author.name}</span>
             <span className="fr-sep" aria-hidden>/</span>
             <time className="fr-at">{posted}</time>
@@ -213,23 +212,16 @@ function PostCard({
           )}
           </span>
         </span>
-        {/* Phone: a footer area across the bottom — poster / date, and the schedule event on the right. */}
-        <span className={`fr-foot${ev ? " has-ev" : ""}`} style={ev ? { ["--ec" as string]: ev.color } : undefined}>
-          <span className="fr-by fr-by-m">
-            <span className="fr-nm">{post.author.name}</span>
-            <span className="fr-sep" aria-hidden>/</span>
-            <time className="fr-at">{posted}</time>
+        {/* Phone: the schedule event on its own area across the bottom; none when there is no event. */}
+        {ev && (
+          <span className="fr-foot" style={{ ["--ec" as string]: ev.color }}>
+            <b>{ev.kind}</b>
+            <i>
+              {ev.md} {ev.wd}
+            </i>
+            {ev.sub && <span>{ev.sub}</span>}
           </span>
-          {ev && (
-            <span className="fr-ev-m">
-              <b>{ev.kind}</b>
-              <i>
-                {ev.md} {ev.wd}
-              </i>
-              {ev.sub && <span>{ev.sub}</span>}
-            </span>
-          )}
-        </span>
+        )}
         {/* The practice, tournament or game this post is linked from in the schedule, in its team colour. */}
         <span className={`fr-ev${ev ? " is-set" : ""}${ev?.sub ? " has-sub" : ""}`} style={ev ? { ["--ec" as string]: ev.color } : undefined}>
           {ev && (
