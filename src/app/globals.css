@@ -388,7 +388,7 @@ body {
 /* ---------------------------------------------------------------------------
    The board's post rows. A card: the group on a band in its colour, the title with its tags, and a
    bottom row in two areas (poster / date, then the schedule event if there is one); beside them, over
-   the card's whole height, the counts that are not zero. The same on a PC and a phone.
+   the card's whole height, the counts. The same on a PC and a phone.
    --------------------------------------------------------------------------- */
 :root {
   --fr-card: #363633;
@@ -428,7 +428,6 @@ body {
   transition: filter 0.15s;
 }
 .fr-card:hover { filter: brightness(1.12); }
-.fr-card.no-counts { grid-template-columns: minmax(0, 1fr) 0; }
 .fr-card.has-check { --pl: 54px; }
 .fr-card.is-selected { box-shadow: 0 0 0 2px #ff5100; }
 .fr-check {
@@ -465,17 +464,34 @@ body {
 }
 
 .fr-main { grid-area: main; align-self: center; display: flex; flex-direction: column; min-width: 0; padding: 14px 22px 14px var(--pl); }
-.fr-title { font-family: var(--font-barlow), "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; font-size: 15px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
-
-/* Tags: plain words in Barlow Condensed, light, in the tag's colour. */
-.fr-tt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fr-tags { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 2px; }
+/* Title and tags in one flow, two lines at most. The tags are one unbroken group, so they drop to the
+   second line together and leave the title on the first; after a two-line title they run on singly. */
+.fr-tt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-width: 0;
+  font-family: var(--font-barlow), "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 15px;
+  line-height: 19px;
+}
+.fr-title { font-weight: 700; margin-right: 8px; overflow-wrap: anywhere; }
+/* (a clipped inline-block sits on its bottom edge: the negative align puts its text on the title's line) */
+.fr-tags { display: inline-block; max-width: 100%; height: 17px; vertical-align: -4px; font-size: 13px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A title of exactly two lines: tags that do not fit after it are left out whole, with no "…" that
+   would read as a cut title. */
+.fr-tt.is-long { display: block; max-height: 38px; }
+.fr-tt.is-long .fr-tags { display: inline; vertical-align: baseline; white-space: normal; }
+.fr-tag, .fr-more { display: inline-block; margin-right: 8px; }
+.fr-tags > :last-child { margin-right: 0; }
 .fr-tag, .fr-more {
   font-family: var(--font-barlow), sans-serif;
   font-size: 13px;
   font-weight: 400;
   letter-spacing: 0.01em;
-  line-height: 18px;
+  line-height: 17px;
   white-space: nowrap;
   color: var(--fr-tag-ink);
 }
@@ -534,35 +550,19 @@ body {
   font-size: 13px;
   font-weight: 700;
 }
-.fr-counts > span { display: flex; align-items: center; gap: 3px; height: 13px; line-height: 13px; transform: translateY(0.19px); }
-.fr-counts i { width: 11px; height: 11px; display: flex; align-items: center; justify-content: center; }
-.fr-counts b { font-weight: 700; }
+/* Icons in one column, figures in another (from the same left edge), at the same place on every card. */
+.fr-counts > span { display: grid; grid-template-columns: 13px 9px; column-gap: 5px; align-items: center; height: 13px; line-height: 13px; }
+.fr-counts i { display: block; width: 13px; height: 13px; }
+.fr-counts > :last-child svg { transform: translateY(-0.3px); }
+.fr-counts b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* Phone: the title and its tags run on in one flow, two lines at most. */
 @media (max-width: 639px) {
   .fr-card { --pl: 16px; grid-template-columns: minmax(0, 1fr) 50px; }
   .fr-card.has-check { --pl: 46px; }
   .fr-check { left: 14px; }
   .fr-band { padding-top: 5.55px; padding-bottom: 6.45px; padding-right: 12px; }
-  .fr-main { padding: 11px 14px 11px var(--pl); }
-  .fr-tt {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-    line-height: 22px;
-  }
-  .fr-tt .fr-title { display: inline; line-height: 22px; margin-right: 8px; }
-  .fr-tt .fr-tags { display: inline; }
-  .fr-tt .fr-tag, .fr-tt .fr-more { display: inline; margin-right: 8px; line-height: 22px; }
-}
-/* Measured on the ink: the title (and tags) centred between the band and the bottom row. */
-.fr-main { transform: translateY(0.58px); }
-.fr-main.has-tags { transform: translateY(0.41px); }
-@media (max-width: 639px) {
-  .fr-main { transform: translateY(0.2px); }
-  .fr-main.has-tags { transform: translateY(0.91px); }
+  .fr-main { padding: 11px 12px 11px var(--pl); transform: translateY(-0.45px); }
+  .fr-tt { font-size: 14px; }
 }
 
 /* The phone header's magnifier: its ink (lens + handle) centred in the button. */

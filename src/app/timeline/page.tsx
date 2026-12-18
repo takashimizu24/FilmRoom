@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -41,20 +41,16 @@ interface Post {
   _count: { messages: number };
 }
 
+// Uploaded videos, and linked ones (YouTube and the like). Images are rare enough not to be counted.
 function getMediaCounts(blocks: Block[]) {
   let videos = 0;
-  let images = 0;
+  let links = 0;
   for (const b of blocks) {
-    if (b.type === "video" || b.type === "youtube") videos++;
-    if (b.type === "image") images++;
-    if (b.type === "carousel") {
-      for (const it of b.items) {
-        if (it.type === "video") videos++;
-        else images++;
-      }
-    }
+    if (b.type === "video") videos++;
+    if (b.type === "youtube") links++;
+    if (b.type === "carousel") videos += b.items.filter((it) => it.type === "video").length;
   }
-  return { videos, images };
+  return { videos, links };
 }
 
 function isMedia(block: Block): boolean {
@@ -68,19 +64,22 @@ function isMedia(block: Block): boolean {
 
 const WD = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
+// The counts' icons, each drawn to the same width and centred in its box: a camera (uploaded video),
+// a chain link (YouTube and other links), a speech bubble (comments).
 const VideoGlyph = () => (
-  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="block">
-    <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" />
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="block">
+    <rect x="2" y="5.5" width="13.5" height="13" rx="2.6" />
+    <path d="M17 10.6l3.7-2.9a.8.8 0 0 1 1.3.64v7.32a.8.8 0 0 1-1.3.64L17 13.4z" />
   </svg>
 );
-const ImageGlyph = () => (
-  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinejoin="round" aria-hidden className="block">
-    <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-    <path d="M4 17l5-5 4 4 2.5-2.5L20 18" />
+const LinkGlyph = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="block">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
   </svg>
 );
 const CommentGlyph = () => (
-  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="block">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="block">
     <path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
   </svg>
 );
@@ -146,14 +145,28 @@ function PostCard({
   /** The schedule's event this post is linked from, if any. */
   ev?: EventMark;
 }) {
-  const { videos, images } = getMediaCounts(post.blocks);
+  const { videos, links } = getMediaCounts(post.blocks);
+  // Title and tags share a line when they fit. When they don't, the tags go to the second line together;
+  // only a title that itself takes two lines has them run on after it (two lines in all).
+  const titleRef = useRef<HTMLSpanElement>(null);
+  const [longTitle, setLongTitle] = useState(false);
+  useEffect(() => {
+    const el = titleRef.current;
+    const box = el?.parentElement;
+    if (!el || !box) return;
+    const measure = () => setLongTitle(el.getClientRects().length === 2);
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
+  }, [post.title]);
   const d = new Date(post.createdAt);
   const posted = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
   const label = post.group ? post.group.color ?? accent : "var(--fr-mute)";
   const kind = post.group?.name ?? "Post";
   const counts: [() => React.ReactElement, number, string][] = [
     [VideoGlyph, videos, "動画"],
-    [ImageGlyph, images, "画像"],
+    [LinkGlyph, links, "リンク"],
     [CommentGlyph, post._count.messages, "コメント"],
   ];
   return (
@@ -169,7 +182,7 @@ function PostCard({
             : undefined
         }
         aria-pressed={selecting ? selected : undefined}
-        className={`fr-card ${selecting ? "has-check" : ""} ${selected ? "is-selected" : ""} ${counts.some(([, n]) => n > 0) ? "" : "no-counts"}`}
+        className={`fr-card ${selecting ? "has-check" : ""} ${selected ? "is-selected" : ""}`}
       >
         {selecting && (
           <span aria-hidden className={`fr-check ${selected ? "bg-[#ff5100] text-white" : "bg-white/10"}`}>
@@ -188,10 +201,9 @@ function PostCard({
         >
           <span className="fr-gn">{kind}</span>
         </span>
-        <span className={`fr-main${post.tags.length > 0 ? " has-tags" : ""}`}>
-          {/* Title then tags; on a phone they run on in one flow, two lines at most. */}
-          <span className="fr-tt">
-          <span className="fr-title">{post.title}</span>
+        <span className="fr-main">
+          <span className={`fr-tt${longTitle ? " is-long" : ""}`}>
+          <span ref={titleRef} className="fr-title">{post.title}</span>
           {post.tags.length > 0 && (
             <span className="fr-tags">
               {post.tags.slice(0, 3).map((t) => {
@@ -226,7 +238,7 @@ function PostCard({
           )}
         </span>
         <span className="fr-counts">
-          {counts.filter(([, n]) => n > 0).map(([G, n, name]) => (
+          {counts.map(([G, n, name]) => (
             <span key={name} aria-label={`${name} ${n}`}>
               <i><G /></i>
               <b>{n}</b>
