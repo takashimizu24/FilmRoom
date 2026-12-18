@@ -615,3 +615,69 @@ header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0
   .fr-ev-m span { color: var(--et); opacity: 0.8; font-weight: 600; }
 }
 .fr-band { letter-spacing: 0.02em; }
+
+/* The counts column stands apart from both the card and the ground. */
+:root { --fr-panel: #4b4b47; --fr-count: #ffffff; }
+:root[data-theme="light"] { --fr-panel: #cfcdc6; --fr-count: #111111; }
+
+/* Phone: a footer area across the bottom, as the band is across the top — poster / date on the left,
+   the schedule event on the right; tinted with the event's team colour when there is one. */
+.fr-foot { display: none; }
+@media (max-width: 639px) {
+  .fr-card {
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "band counts"
+      "main counts"
+      "foot counts";
+  }
+  .fr-main { padding: 10px 14px 10px var(--pl); transform: none; }
+  .fr-main.has-ev { transform: none; }
+  .fr-foot {
+    grid-area: foot;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 5px 12px 5px var(--pl);
+    background: color-mix(in srgb, #000 22%, var(--fr-card));
+  }
+  :root[data-theme="light"] .fr-foot { background: color-mix(in srgb, #000 5%, var(--fr-card)); }
+  .fr-foot.has-ev { background: color-mix(in srgb, var(--ec) 24%, var(--fr-card)); }
+  .fr-foot .fr-by-m { display: flex; align-items: baseline; flex: none; max-width: 55%; margin: 0; font-size: 12px; line-height: 18px; }
+  .fr-by-m .fr-nm, .fr-by-m .fr-sep, .fr-by-m .fr-at { position: static; top: auto; }
+  .fr-foot .fr-ev-m {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    flex: 0 1 auto;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-family: var(--font-barlow), sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 18px;
+    color: var(--fr-ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .fr-foot .fr-ev-m b { flex: none; margin: 0; color: var(--ec); text-transform: uppercase; }
+  .fr-foot .fr-ev-m i { flex: none; font-style: normal; }
+  .fr-foot .fr-ev-m span { flex: 0 1 auto; min-width: 0; margin: 0; opacity: 1; color: var(--fr-mute); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 639px) { .fr-foot { padding-top: 4.26px; padding-bottom: 5.74px; } }
+@media (max-width: 639px) {
+  .fr-main { transform: translateY(0.2px); }
+  .fr-main.has-tags { transform: translateY(0.91px); }
+  .fr-foot { padding-right: 15.28px; }
+}
+@media (max-width: 639px) {
+  .fr-main.has-ev { transform: translateY(0.2px); }
+  .fr-main.has-tags.has-ev { transform: translateY(0.91px); }
+}
