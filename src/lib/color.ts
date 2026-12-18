@@ -31,3 +31,13 @@ export function contrastText(hex?: string | null): string {
   const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
   return lum > 0.6 ? "#111111" : "#ffffff";
 }
+
+/** Ink for text set on a solid fill of this colour: near-black on bright fills, white on deep ones. */
+export function inkOn(hex?: string | null): string {
+  const norm = normalizeHexColor(hex);
+  if (!norm) return "#ffffff";
+  let h = norm.replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.5 ? "#0c0c0c" : "#ffffff";
+}

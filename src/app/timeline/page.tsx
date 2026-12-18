@@ -12,7 +12,7 @@ import TagList from "@/components/TagList";
 import { useBoardFilter } from "@/components/BoardFilterContext";
 import { groupChipStyle } from "@/lib/chipStyles";
 import { groupBlocks, hasGroups } from "@/lib/blocks";
-import { hexAlpha } from "@/lib/color";
+import { hexAlpha, inkOn } from "@/lib/color";
 
 interface Tag {
   name: string;
@@ -181,7 +181,12 @@ function PostCard({
           </span>
         )}
         {/* The group in full (names are long, in English) on a band across the top, tinted with its colour. */}
-        <span className="fr-band" style={{ ["--gc" as string]: label }}>{kind}</span>
+        <span
+          className={`fr-band${post.group ? "" : " is-plain"}`}
+          style={post.group ? { ["--gc" as string]: label, ["--gt" as string]: inkOn(label) } : undefined}
+        >
+          {kind}
+        </span>
         <span className="fr-side">
           <span className="fr-by fr-by-pc">
             <span className="fr-nm">{post.author.name}</span>
@@ -213,7 +218,7 @@ function PostCard({
             <span className="fr-sep" aria-hidden>/</span>
             <time className="fr-at">{posted}</time>
             {ev && (
-              <span className="fr-ev-m" style={{ ["--ec" as string]: ev.color }}>
+              <span className="fr-ev-m" style={{ ["--ec" as string]: ev.color, ["--et" as string]: inkOn(ev.color) }}>
                 <b>{ev.kind}</b> {ev.md} {ev.wd}
                 {ev.sub && <span> · {ev.sub}</span>}
               </span>

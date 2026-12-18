@@ -584,3 +584,34 @@ header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0
   .fr-band { padding-left: calc(var(--pl) - 0.3px); }
   .fr-by-m { margin-left: -0.2px; }
 }
+
+/* Crisper: lighter cards on the near-black ground, a darker counts column for contrast, the group band
+   and the phone's event chip in solid colour (ink picked per colour), whiter type. */
+:root {
+  --fr-card: #363633;
+  --fr-panel: #262624;
+  --fr-ink: #ffffff;
+  --fr-mute: #b3aea6;
+  --fr-count: #f2efea;
+  --fr-tag-ink: #e2ded7;
+}
+:root[data-theme="light"] {
+  --page-bg: #e4e3df;
+  --fr-card: #ffffff;
+  --fr-panel: #ecebe6;
+  --fr-ink: #0c0c0c;
+  --fr-mute: #67635d;
+  --fr-count: #1c1b19;
+  --fr-tag-ink: #3b3a37;
+}
+.fr-band { background: var(--gc); color: var(--gt); letter-spacing: 0.04em; }
+.fr-band.is-plain { background: #4a4a46; color: #f2efea; }
+:root[data-theme="light"] .fr-band.is-plain { background: #d6d4ce; color: #2a2926; }
+.fr-title { font-size: 15px; }
+.fr-ev.is-set { background: color-mix(in srgb, var(--ec) 24%, var(--fr-card)); }
+@media (max-width: 639px) {
+  .fr-ev-m { background: var(--ec); color: var(--et); }
+  .fr-ev-m b { color: var(--et); }
+  .fr-ev-m span { color: var(--et); opacity: 0.8; font-weight: 600; }
+}
+.fr-band { letter-spacing: 0.02em; }
