@@ -180,9 +180,9 @@ function PostCard({
             )}
           </span>
         )}
-        {/* The group in full (names are long, in English): its own column on a PC, over the title on a phone. */}
+        {/* The group in full (names are long, in English) on a band across the top, tinted with its colour. */}
+        <span className="fr-band" style={{ ["--gc" as string]: label }}>{kind}</span>
         <span className="fr-side">
-          <span className="fr-kind" style={{ color: label }}>{kind}</span>
           <span className="fr-by fr-by-pc">
             <span className="fr-nm">{post.author.name}</span>
             <span className="fr-sep" aria-hidden>/</span>
@@ -190,7 +190,6 @@ function PostCard({
           </span>
         </span>
         <span className={`fr-main${post.tags.length > 0 ? " has-tags" : ""}${ev ? " has-ev" : ""}`}>
-          <span className="fr-k2" style={{ color: label }}>{kind}</span>
           {/* Title then tags; on a phone they run on in one flow, two lines at most. */}
           <span className="fr-tt">
           <span className="fr-title">{post.title}</span>
@@ -199,7 +198,7 @@ function PostCard({
               {post.tags.slice(0, 3).map((t) => {
                 const c = t.color ?? colorMap?.get(t.name) ?? null;
                 return (
-                  <span key={t.id ?? t.name} className={`fr-tag${/[\u3000-\u9fff\uff00-\uffef]/.test(t.name) ? " is-ja" : ""}`} style={c ? { color: c, backgroundColor: hexAlpha(c, 0.14) ?? undefined } : undefined}>
+                  <span key={t.id ?? t.name} className="fr-tag" style={c ? { color: c } : undefined}>
                     #{t.name}
                   </span>
                 );

@@ -386,45 +386,47 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   The board's post rows, in the manner of the schedule app's list (its colours, type and spacing):
-   the date at the page's left edge, then the card — the group in full (long English names wrap), the
-   title with every tag under it, the poster, and the counts panel.
+   The board's post rows, in the manner of the schedule app's list. A card: the group on a band across
+   the top (tinted with the group's colour), under it the poster / date, the title with its tags, the
+   schedule event the post belongs to, and the counts panel down the right-hand side.
    --------------------------------------------------------------------------- */
 :root {
-  --fr-card: #222220;
-  --fr-panel: #2b2b29;
+  --fr-card: #2e2e2b;
+  --fr-panel: #383835;
   --fr-ink: #f2efea;
   --fr-mute: #8e8a84;
   --fr-count: #d9d4cc;
-  --fr-tag: rgba(242, 239, 234, 0.07);
   --fr-tag-ink: #bdb8b0;
 }
 :root[data-theme="light"] {
+  --page-bg: #ececea;
   --fr-card: #ffffff;
-  --fr-panel: #efede8;
+  --fr-panel: #f4f3ef;
   --fr-ink: #141414;
   --fr-mute: #77736d;
   --fr-count: #3b3a37;
-  --fr-tag: rgba(20, 20, 20, 0.06);
   --fr-tag-ink: #4b4945;
 }
 .fr-list { display: flex; flex-direction: column; gap: 16px; }
+
+/* PC: band over [poster | title + tags | event], the counts panel down the whole right side. */
 .fr-card {
+  --pl: 24px;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 150px 64px;
-  grid-template-areas: "side main ev counts";
-  align-items: center;
-  column-gap: 22px;
-  min-height: 72px;
-  padding: 14px 0 14px 24px;
+  grid-template-columns: minmax(0, 222px) minmax(0, 1fr) 150px 64px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "band band band counts"
+    "side main ev counts";
   border-radius: 10px;
   background: var(--fr-card);
   color: var(--fr-ink);
+  overflow: hidden;
   transition: filter 0.15s;
 }
 .fr-card:hover { filter: brightness(1.12); }
-.fr-card.has-check { padding-left: 54px; }
+.fr-card.has-check { --pl: 54px; }
 .fr-card.is-selected { box-shadow: 0 0 0 2px #ff5100; }
 .fr-check {
   position: absolute;
@@ -439,167 +441,88 @@ body {
   justify-content: center;
   z-index: 1;
 }
-.fr-k2, .fr-ev-m { display: none; }
-.fr-kind, .fr-k2 {
+
+.fr-band {
+  grid-area: band;
+  padding: 7px 16px 7px var(--pl);
+  background: color-mix(in srgb, var(--gc) 16%, var(--fr-card));
+  color: var(--gc);
   font-family: var(--font-barlow), "Hiragino Sans", sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  line-height: 1.25;
+  line-height: 16px;
   overflow-wrap: anywhere;
 }
-.fr-side { grid-area: side; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
-.fr-main { grid-area: main; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fr-side { grid-area: side; align-self: center; padding: 14px 22px 14px var(--pl); min-width: 0; }
+.fr-main { grid-area: main; align-self: center; display: flex; flex-direction: column; gap: 8px; padding: 14px 22px 14px 0; min-width: 0; }
+
 .fr-title, .fr-by { font-family: var(--font-barlow), "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; }
 .fr-title { font-size: 14px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
-.fr-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-.fr-tag {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 4px;
-  background: var(--fr-tag);
-  color: var(--fr-tag-ink);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1;
+
+/* Tags: plain words in Barlow Condensed, light, in the tag's colour; no chip. */
+.fr-tt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fr-tags { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 2px; }
+.fr-tag, .fr-more {
+  font-family: var(--font-barlow), sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 18px;
   white-space: nowrap;
+  color: var(--fr-tag-ink);
 }
-.fr-more { display: inline-flex; align-items: center; height: 20px; font-size: 11.5px; font-weight: 600; color: var(--fr-mute); }
-.fr-by { display: flex; max-width: 100%; align-items: center; gap: 4px; min-width: 0; font-size: 12.5px; color: var(--fr-mute); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-more { color: var(--fr-mute); }
+
+/* Poster / date: one face, one size, a slash with a half-width space of clearance either side. */
+.fr-by { display: flex; align-items: baseline; max-width: 100%; min-width: 0; font-size: 12.5px; font-weight: 500; color: var(--fr-mute); line-height: 18px; white-space: nowrap; overflow: hidden; }
+.fr-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fr-at { flex: none; letter-spacing: 0.02em; }
+.fr-sep { flex: none; opacity: 0.7; margin: 0 3px; }
 .fr-by-m { display: none; }
-.fr-pin { width: 11.9px; height: 11.9px; flex: none; color: var(--ac); }
+
+/* The schedule event: a panel tinted with its team colour. */
+.fr-ev { grid-area: ev; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; min-width: 0; padding: 0 16px; }
+.fr-ev.is-set { background: color-mix(in srgb, var(--ec) 16%, var(--fr-card)); }
+.fr-ev-k { font-family: var(--font-barlow), sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ec); line-height: 1; }
+.fr-ev-d { font-family: var(--font-barlow), sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; line-height: 1; color: var(--fr-ink); }
+.fr-ev-d small { margin-left: 5px; font-size: 11px; color: var(--ec); }
+.fr-ev-s { max-width: 100%; font-size: 11px; line-height: 1.3; color: var(--fr-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-ev-m { display: none; }
+
 .fr-counts {
   grid-area: counts;
-  align-self: stretch;
-  margin: -14px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4.5px;
-  border-radius: 0 10px 10px 0;
   background: var(--fr-panel);
   color: var(--fr-count);
   font-family: var(--font-barlow), sans-serif;
   font-size: 13px;
   font-weight: 700;
 }
-.fr-counts > span { display: flex; align-items: center; gap: 3px; height: 13px; line-height: 13px; }
+.fr-counts > span { display: flex; align-items: center; gap: 3px; height: 13px; line-height: 13px; transform: translateY(0.19px); }
 .fr-counts i { width: 11px; height: 11px; display: flex; align-items: center; justify-content: center; }
 .fr-counts b { font-weight: 700; }
 
-/* Phone: everything stacks beside the counts; the event mark is a line over the group. */
+/* Phone: band over [title + tags (two lines at most) / poster / date · event (one line)], counts right. */
 @media (max-width: 639px) {
   .fr-card {
+    --pl: 16px;
     grid-template-columns: minmax(0, 1fr) 54px;
-    grid-template-areas: "main counts";
-    align-items: center;
-    column-gap: 14px;
-    min-height: 76px;
-    padding: 12px 0 12px 16px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "band counts"
+      "main counts";
   }
-  .fr-card.has-check { padding-left: 46px; }
+  .fr-card.has-check { --pl: 46px; }
   .fr-check { left: 14px; }
+  .fr-band { padding: 6px 14px 6px var(--pl); }
   .fr-side, .fr-ev { display: none; }
-  .fr-k2 { display: block; font-size: 11px; }
-  .fr-ev-m { display: block; }
-  .fr-main { gap: 6px; }
-  .fr-by-pc { display: none; }
-  .fr-by-m { display: flex; font-size: 11px; line-height: 14px; }
-  .fr-pin { width: 10.5px; height: 10.5px; }
-  .fr-counts { margin: -12px 0; }
-}
-/* Optical corrections, measured on the ink: the poster on the title's baseline, the date on the page's
-   left edge (with the heading's ink) and centred, the person icon on its name, tag text centred in its
-   chip (Japanese sits higher in the line than Latin). */
-.fr-tag { padding-bottom: 0.34px; }
-.fr-tag.is-ja { padding-top: 2.67px; padding-bottom: 0; }
-@media (min-width: 640px) {
-  .fr-pin { transform: translate(-1.48px, 0.32px); }
-}
-@media (max-width: 639px) {
-  .fr-pin { transform: translate(-1.37px, -0.22px); }
-}
-/* Centred in the card on the ink: the group, the title (with or without its tags), the poster, the counts. */
-.fr-counts > span { transform: translateY(0.19px); }
-@media (min-width: 640px) {
-  .fr-main { transform: translateY(0.5px); }
-  .fr-main.has-tags { transform: translateY(-1.51px); }
-}
-@media (max-width: 639px) { .fr-main { transform: translateY(-0.47px); } }
-
-/* The poster and the day it was posted, side by side. */
-.fr-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.fr-at { flex: none; margin-left: 8px; font-family: var(--font-barlow), sans-serif; font-weight: 600; letter-spacing: 0.02em; }
-
-/* The schedule event a post belongs to: kind in the team colour, the day large, then the opponent or
-   tournament. */
-.fr-ev { grid-area: ev; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
-.fr-ev-k { font-family: var(--font-barlow), sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ec); line-height: 1; }
-.fr-ev-d { font-family: var(--font-barlow), sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; line-height: 1; color: var(--fr-ink); }
-.fr-ev-d small { margin-left: 5px; font-size: 11px; color: var(--ec); }
-.fr-ev-s { max-width: 100%; font-size: 11px; line-height: 1.3; color: var(--fr-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fr-ev-m { font-family: var(--font-barlow), "Hiragino Sans", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: var(--fr-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fr-ev-m b { color: var(--ec); text-transform: uppercase; margin-right: 2px; }
-.fr-ev-m span { color: var(--fr-mute); font-weight: 600; }
-@media (max-width: 639px) { .fr-ev { display: none; } }
-/* Centred on the ink: the event column (with or without its second line), and on a phone the stack
-   that starts with the event line. */
-@media (min-width: 640px) {
-  .fr-ev > * { transform: translateY(-0.26px); }
-  .fr-ev.has-sub > * { transform: translateY(0.42px); }
-}
-@media (max-width: 639px) { .fr-main.has-ev { transform: translateY(-1.6px); } }
-
-/* Poster / day posted. The day is in Barlow Condensed, the name in Hiragino: the date is sized so its
-   digits stand to the name's kanji as Hiragino's own digits do (0.86 of the kanji's height), on one
-   baseline. The slash has a half-width space (in the name's font) of ink clearance either side. */
-.fr-by { align-items: baseline; }
-.fr-at { margin-left: 0; font-size: 13.7px; font-weight: 500; }
-.fr-sep { flex: none; color: var(--fr-mute); opacity: 0.7; margin: 0 4.16px; }
-@media (max-width: 639px) {
-  .fr-at { font-size: 12.05px; }
-  .fr-sep { margin: 0 3.66px; }
-}
-
-/* The schedule event gets its own tinted panel (its team colour over the card), running the card's
-   height up to the counts. */
-@media (min-width: 640px) {
-  .fr-ev {
-    align-self: stretch;
-    margin: -14px -22px -14px 0;
-    padding: 0 16px;
-    justify-content: center;
-  }
-  .fr-ev.is-set { background: color-mix(in srgb, var(--ec) 16%, var(--fr-card)); }
-}
-.fr-ev-m {
-  justify-self: start;
-  align-self: flex-start;
-  max-width: 100%;
-  padding: 3px 7px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--ec) 18%, var(--fr-card));
-}
-/* Measured on the ink: the slash's own side bearings taken out so the clearance is a half-width space,
-   the date's digits at 0.86 of the kanji, the event chip snug, the phone stack re-centred. */
-.fr-sep { margin: 0 -0.75px 0 -1.08px; }
-.fr-at { font-size: 13.88px; }
-.fr-ev-m { line-height: 14px; }
-@media (max-width: 639px) {
-  .fr-sep { margin: 0 -1.2px 0 -1.53px; }
-  .fr-at { font-size: 12px; }
-  .fr-main.has-ev { transform: translateY(1.08px); }
-}
-.fr-ev-m { padding: 2.25px 7px 3.75px; }
-
-/* Title + tags: stacked on a PC; on a phone one flow (tags right after the title), two lines at most.
-   The bottom line (poster / date, then the schedule event) is a single line; the event gives way first. */
-.fr-tt { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-@media (max-width: 639px) {
+  .fr-main { gap: 6px; padding: 10px 14px 12px var(--pl); }
   .fr-tt {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -608,54 +531,56 @@ body {
     overflow: hidden;
     line-height: 22px;
   }
-  .fr-tt .fr-title { display: inline; line-height: 22px; }
+  .fr-tt .fr-title { display: inline; line-height: 22px; margin-right: 8px; }
   .fr-tt .fr-tags { display: inline; }
-  .fr-tt .fr-tag, .fr-tt .fr-more { display: inline-flex; vertical-align: 1px; margin-left: 5px; }
-  .fr-tt .fr-title + .fr-tags > :first-child { margin-left: 7px; }
-  .fr-by-m { flex-wrap: nowrap; white-space: nowrap; min-width: 0; overflow: hidden; }
-  .fr-by-m .fr-nm { flex: 0 1 auto; }
-  .fr-by-m .fr-ev-m { flex: 0 1 auto; min-width: 0; margin-left: 8px; align-self: center; }
-  .fr-main.has-ev { transform: none; }
+  .fr-tt .fr-tag, .fr-tt .fr-more { display: inline; margin-right: 8px; line-height: 22px; }
+  .fr-by-pc { display: none; }
+  .fr-by-m { display: flex; align-items: center; font-size: 12px; line-height: 20px; }
+  .fr-by-m .fr-nm { flex: none; max-width: 60%; }
+  .fr-ev-m {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 20px;
+    margin-left: 10px;
+    padding: 0 7px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ec) 18%, var(--fr-card));
+    font-family: var(--font-barlow), sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 20px;
+    color: var(--fr-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fr-ev-m > * { flex: none; }
+  .fr-ev-m b { color: var(--ec); text-transform: uppercase; margin-right: 4px; }
+  .fr-ev-m span { color: var(--fr-mute); font-weight: 600; margin-left: 3px; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
 }
-@media (max-width: 639px) {
-  .fr-by-m .fr-nm { flex: none; }
-  .fr-tt .fr-tag, .fr-tt .fr-more { margin-left: 0; margin-right: 5px; }
-  .fr-tt .fr-title + .fr-tags > :first-child { margin-left: 0; }
-  .fr-tt .fr-title { margin-right: 7px; }
-}
-@media (max-width: 639px) { .fr-main.has-ev { transform: translateY(-1.55px); } }
 
 /* The phone header's magnifier: its ink (lens + handle) centred in the button. */
 header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0.33px); }
 
-/* Tags in Barlow Condensed, light (400), the group label's size; Japanese falls back to Hiragino. */
-.fr-tag, .fr-more {
-  font-family: var(--font-barlow), "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
-  font-weight: 400;
-  font-size: 13px;
-  letter-spacing: 0.01em;
-}
-.fr-tag, .fr-tag.is-ja { padding-top: 0; padding-bottom: 0; }
-/* On the ink: Latin tags centre on "#" and the capitals; Japanese ones on the kana. Sides even. */
-.fr-tag { padding-left: 6.37px; padding-right: 7.83px; }
-.fr-tag.is-ja { padding-top: 1.44px; }
-.fr-more { transform: translateY(-0.51px); }
-/* "+N" centred on the tag beside it. */
-.fr-more { transform: translateY(0.24px); }
-@media (max-width: 639px) { .fr-tt .fr-more { transform: translateY(-0.73px); } }
-
-/* Phone: the group label just under the title's size (its capitals 93% of the title's), as on a PC. */
-@media (max-width: 639px) { .fr-k2 { font-size: 13px; } }
+/* Measured on the ink. The group's capitals centred in the band; each part centred in the area under
+   it; the phone's event chip with its capitals centred, and the poster / date on the chip's centre. */
+.fr-band { padding-top: 6.55px; padding-bottom: 7.45px; }
+.fr-side { transform: translateY(-0.55px); }
+.fr-main { transform: translateY(0.55px); }
+.fr-ev > * { transform: translateY(-0.25px); }
+.fr-ev.has-sub > * { transform: translateY(0.42px); }
 @media (max-width: 639px) {
-  .fr-main { transform: translateY(-0.61px); }
-  .fr-main.has-ev { transform: translateY(-1.69px); }
-  .fr-k2 { transform: translateX(-0.37px); }
+  .fr-band { padding-top: 5.55px; padding-bottom: 6.45px; }
+  .fr-ev-m { padding-bottom: 1.48px; }
+  .fr-by-m .fr-nm, .fr-by-m .fr-sep, .fr-by-m .fr-at { position: relative; top: -0.74px; }
+  .fr-main { transform: translateY(1.36px); }
+  .fr-main.has-ev { transform: translateY(-1.01px); }
 }
-
-/* Cards stand off the #08080a ground a little more (contrast 1.26 → 1.5); the counts panel keeps its step. */
-:root:not([data-theme="light"]) { --fr-card: #2e2e2b; --fr-panel: #383835; }
-/* Phone bottom line: the event chip centred on the poster / date ink band. */
-@media (max-width: 639px) { .fr-by-m .fr-ev-m { position: relative; top: -2.22px; } }
-@media (max-width: 639px) { .fr-main.has-ev { transform: translateY(-0.58px); } }
-/* Light: white cards on a light grey ground (they were white on #fbfbfd); the counts panel a step off white. */
-:root[data-theme="light"] { --page-bg: #ececea; --fr-card: #ffffff; --fr-panel: #f4f3ef; }
+@media (max-width: 639px) {
+  .fr-ev-m { padding-left: 7.11px; padding-right: 6.89px; }
+  .fr-band { padding-left: calc(var(--pl) - 0.3px); }
+  .fr-by-m { margin-left: -0.2px; }
+}
