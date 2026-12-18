@@ -169,7 +169,7 @@ function PostCard({
             : undefined
         }
         aria-pressed={selecting ? selected : undefined}
-        className={`fr-card ${selecting ? "has-check" : ""} ${selected ? "is-selected" : ""}`}
+        className={`fr-card ${selecting ? "has-check" : ""} ${selected ? "is-selected" : ""} ${counts.some(([, n]) => n > 0) ? "" : "no-counts"}`}
       >
         {selecting && (
           <span aria-hidden className={`fr-check ${selected ? "bg-[#ff5100] text-white" : "bg-white/10"}`}>
@@ -180,20 +180,15 @@ function PostCard({
             )}
           </span>
         )}
-        {/* A band across the top in the group's colour: the group (names are long, in English) on the left,
-            who posted it and when on the right. */}
+        {/* A band across the top in the group's colour: the group in full (names are long, in English). It stops
+            at the counts, which run the card's whole height. */}
         <span
           className={`fr-band${post.group ? "" : " is-plain"}`}
           style={post.group ? { ["--gc" as string]: label, ["--gt" as string]: inkOn(label) } : undefined}
         >
           <span className="fr-gn">{kind}</span>
-          <span className="fr-by">
-            <span className="fr-nm">{post.author.name}</span>
-            <span className="fr-sep" aria-hidden>/</span>
-            <time className="fr-at">{posted}</time>
-          </span>
         </span>
-        <span className={`fr-main${post.tags.length > 0 ? " has-tags" : ""}${ev ? " has-ev" : ""}`}>
+        <span className={`fr-main${post.tags.length > 0 ? " has-tags" : ""}`}>
           {/* Title then tags; on a phone they run on in one flow, two lines at most. */}
           <span className="fr-tt">
           <span className="fr-title">{post.title}</span>
@@ -212,31 +207,26 @@ function PostCard({
           )}
           </span>
         </span>
-        {/* Phone: the schedule event on its own area across the bottom; none when there is no event. */}
-        {ev && (
-          <span className="fr-foot" style={{ ["--ec" as string]: ev.color }}>
-            <b>{ev.kind}</b>
-            <i>
-              {ev.md} {ev.wd}
-            </i>
-            {ev.sub && <span>{ev.sub}</span>}
+        {/* The bottom row in two areas: who posted it and when, then the practice, tournament or game it is
+            linked from in the schedule, tinted with its team colour. No event: the first takes the row. */}
+        <span className="fr-foot">
+          <span className="fr-by">
+            <span className="fr-nm">{post.author.name}</span>
+            <span className="fr-sep" aria-hidden>/</span>
+            <time className="fr-at">{posted}</time>
           </span>
-        )}
-        {/* The practice, tournament or game this post is linked from in the schedule, in its team colour. */}
-        <span className={`fr-ev${ev ? " is-set" : ""}${ev?.sub ? " has-sub" : ""}`} style={ev ? { ["--ec" as string]: ev.color } : undefined}>
           {ev && (
-            <>
-              <span className="fr-ev-k">{ev.kind}</span>
-              <span className="fr-ev-d">
-                {ev.md}
-                <small>{ev.wd}</small>
-              </span>
-              {ev.sub && <span className="fr-ev-s">{ev.sub}</span>}
-            </>
+            <span className="fr-ev" style={{ ["--ec" as string]: ev.color }}>
+              <b>{ev.kind}</b>
+              <i>
+                {ev.md} {ev.wd}
+              </i>
+              {ev.sub && <span>{ev.sub}</span>}
+            </span>
           )}
         </span>
         <span className="fr-counts">
-          {counts.map(([G, n, name]) => (
+          {counts.filter(([, n]) => n > 0).map(([G, n, name]) => (
             <span key={name} aria-label={`${name} ${n}`}>
               <i><G /></i>
               <b>{n}</b>
