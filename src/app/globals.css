@@ -565,5 +565,12 @@ body {
   .fr-tt { font-size: 14px; }
 }
 
+/* 編集 / 完了 beside the board's title: a solid fill that stands off the page in both themes. */
+.fr-edit { background: #363633; color: #ffffff; }
+.fr-edit.is-on { background: #ffffff; color: #0c0c0c; }
+:root[data-theme="light"] .fr-edit { background: #ffffff; color: #0c0c0c; }
+:root[data-theme="light"] .fr-edit.is-on { background: #0c0c0c; color: #ffffff; }
+@media (hover: hover) { .fr-edit:hover { opacity: 0.85; } }
+
 /* The phone header's magnifier: its ink (lens + handle) centred in the button. */
 header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0.33px); }

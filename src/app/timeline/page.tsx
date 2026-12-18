@@ -535,9 +535,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
-            className={`ml-auto shrink-0 self-center h-8 px-3 rounded-lg text-sm transition ${
-              selecting ? "bg-white/15 text-neutral-100" : "bg-white/[0.07] text-neutral-300 hover:bg-white/10 hover:text-neutral-100"
-            }`}
+            className={`fr-edit${selecting ? " is-on" : ""} ml-auto shrink-0 self-center h-8 px-3 rounded-lg text-sm font-semibold transition`}
           >
             {selecting ? "完了" : "編集"}
           </button>
