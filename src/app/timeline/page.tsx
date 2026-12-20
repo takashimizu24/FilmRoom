@@ -524,9 +524,9 @@ export default function HomePage() {
   return (
     <div className="px-4 sm:px-8 py-8">
       <div className="flex items-baseline gap-2 mb-6 min-w-0">
-        <h1 className="text-2xl font-bold text-neutral-100 shrink-0">{filtering ? "検索結果" : "Posts"}</h1>
+        <h1 className={`fr-h1${filtering ? " is-ja" : ""} text-neutral-100 shrink-0`}>{filtering ? "検索結果" : "Posts"}</h1>
         {!anyFilter && teamCount > 1 && activeTeamName && (
-          <span className="text-sm text-neutral-500 truncate min-w-0" title={activeTeamName}>
+          <span className="fr-team text-neutral-500 truncate min-w-0" title={activeTeamName}>
             {activeTeamName}
           </span>
         )}

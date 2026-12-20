@@ -565,6 +565,13 @@ body {
   .fr-tt { font-size: 14px; }
 }
 
+/* The board's title as the schedule app sets its own (UPCOMING, MEN'S), with the team beside it on the same baseline. */
+.fr-h1 { font-family: var(--font-barlow), "Hiragino Sans", sans-serif; font-size: 36px; font-weight: 700; letter-spacing: -0.01em; line-height: 32px; text-transform: uppercase; }
+/* (measured: its capitals on the buttons' middle and flush with the cards' edge; the team keeps its baseline) */
+.fr-h1:not(.is-ja) { margin-left: -1.5px; }
+.fr-h1:not(.is-ja), .fr-h1:not(.is-ja) + .fr-team { position: relative; top: -1.4px; }
+.fr-h1.is-ja { font-size: 24px; letter-spacing: 0; }
+.fr-team { font-family: var(--font-barlow), "Hiragino Sans", sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0.01em; }
 /* 編集 / 完了 beside the board's title: a solid fill that stands off the page in both themes. */
 .fr-edit { background: #363633; color: #ffffff; }
 .fr-edit.is-on { background: #ffffff; color: #0c0c0c; }
