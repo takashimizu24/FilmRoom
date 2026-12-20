@@ -1,3 +1,4 @@
+import { serverTx } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { isTeamMember, isTeamAdmin } from "@/lib/team";
@@ -93,7 +94,7 @@ export async function PATCH(
 
   if (!(await canManagePost(session.user.id, existing))) {
     return Response.json(
-      { error: "この投稿を編集できるのは、投稿者とチーム管理者のみです" },
+      { error: await serverTx("この投稿を編集できるのは、投稿者とチーム管理者のみです", "Only the author and team admins can edit this post") },
       { status: 403 }
     );
   }
@@ -175,7 +176,7 @@ export async function DELETE(
 
   if (!(await canManagePost(session.user.id, existing))) {
     return Response.json(
-      { error: "この投稿を削除できるのは、投稿者とチーム管理者のみです" },
+      { error: await serverTx("この投稿を削除できるのは、投稿者とチーム管理者のみです", "Only the author and team admins can delete this post") },
       { status: 403 }
     );
   }

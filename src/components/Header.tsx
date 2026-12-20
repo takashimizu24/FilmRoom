@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/LangContext";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
@@ -41,6 +42,7 @@ const MenuIcon = () => (
 );
 
 export default function Header() {
+  const tx = useTx();
   const { data: session } = useSession();
   const pathname = usePathname();
   const { titleQuery, setTitleQuery } = useBoardFilter();
@@ -124,7 +126,7 @@ export default function Header() {
                 {/* Notifications. The header carries all of FilmRoom's navigation (the logo is home, ＋ posts). */}
                 <Link
                   href="/notifications"
-                  aria-label="お知らせ"
+                  aria-label={tx("お知らせ", "Notifications")}
                   className={`inline-flex relative items-center justify-center h-9 w-9 rounded-lg transition shrink-0 ${
                     pathname === "/notifications"
                       ? "bg-black/[0.07] text-black"
@@ -152,7 +154,7 @@ export default function Header() {
                 <button
                   type="button"
                   onClick={() => setMenuOpen(true)}
-                  aria-label="メニュー"
+                  aria-label={tx("メニュー", "Menu")}
                   aria-expanded={menuOpen}
                   className="shrink-0 inline-flex items-center justify-center h-9 w-9 rounded-lg text-black/60 hover:text-black hover:bg-black/5 transition"
                 >

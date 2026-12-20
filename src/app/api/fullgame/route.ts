@@ -1,3 +1,4 @@
+import { serverTx } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { getActiveTeamId, isTeamMember } from "@/lib/team";
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest) {
   const { url, teamId: requestedTeamId } = await request.json();
   const id = extractYoutubeId(typeof url === "string" ? url : "");
   if (!id) {
-    return Response.json({ error: "YouTube のリンクを貼ってください" }, { status: 400 });
+    return Response.json({ error: await serverTx("YouTube のリンクを貼ってください", "Paste a YouTube link") }, { status: 400 });
   }
 
   const teamId = requestedTeamId ?? (await getActiveTeamId(session.user.id));

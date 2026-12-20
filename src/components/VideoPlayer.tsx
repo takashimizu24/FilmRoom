@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/LangContext";
 import { useEffect, useRef, useState } from "react";
 import { posterUrlFor } from "@/lib/posters";
 
@@ -134,6 +135,7 @@ const ChevronLeftIcon = () => (
 const SPEEDS = [0.5, 0.75, 1, 1.5, 2];
 
 export function UploadedVideo({ url, active = true }: { url: string; active?: boolean }) {
+  const tx = useTx();
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -187,21 +189,24 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
       const res = await fetch(src, { headers: { Range: "bytes=0-0" } });
       if (!res.ok && res.status !== 206) {
         setFailure({
-          title: "この動画を読み込めませんでした",
-          detail: `ファイルが見つかりません (${res.status})。もう一度アップロードしてください。`,
+          title: tx("この動画を読み込めませんでした", "This video couldn’t be loaded"),
+          detail: tx(`ファイルが見つかりません (${res.status})。もう一度アップロードしてください。`, `File not found (${res.status}). Please upload it again.`),
         });
         return;
       }
       setFailure({
-        title: "この端末で再生できない形式です",
-        detail:
+        title: tx("この端末で再生できない形式です", "This device can’t play this format"),
+        detail:tx(
           `ファイルは保存されています（${res.headers.get("content-type") ?? "形式不明"}）。` +
-          `アップロード直後は変換待ちのことがあります。数分おいて再読み込みしてください。`,
+            `アップロード直後は変換待ちのことがあります。数分おいて再読み込みしてください。`,
+          `The file is saved (${res.headers.get("content-type") ?? "unknown format"}). ` +
+            `Right after an upload it may still be converting. Reload in a few minutes.`
+        ),
       });
     } catch {
       setFailure({
-        title: "この動画を読み込めませんでした",
-        detail: `通信エラーです (code ${code})。接続を確認して再読み込みしてください。`,
+        title: tx("この動画を読み込めませんでした", "This video couldn’t be loaded"),
+        detail: tx(`通信エラーです (code ${code})。接続を確認して再読み込みしてください。`, `Connection error (code ${code}). Check your connection and reload.`),
       });
     }
   }

@@ -1,3 +1,4 @@
+import { serverTx } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { isTeamAdmin } from "@/lib/team";
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest) {
     ? [...new Set(body.sourceIds.filter((x): x is string => typeof x === "string" && x !== targetId))]
     : [];
   if (!targetId || sourceIds.length === 0) {
-    return Response.json({ error: "統合するスレッドを2つ以上選んでください" }, { status: 400 });
+    return Response.json({ error: await serverTx("統合するスレッドを2つ以上選んでください", "Choose 2 or more threads to merge") }, { status: 400 });
   }
 
   const posts = await prisma.post.findMany({
@@ -32,13 +33,13 @@ export async function POST(request: NextRequest) {
   });
   const target = posts.find((p) => p.id === targetId);
   if (!target || posts.length !== sourceIds.length + 1) {
-    return Response.json({ error: "スレッドが見つかりません" }, { status: 404 });
+    return Response.json({ error: await serverTx("スレッドが見つかりません", "Thread not found") }, { status: 404 });
   }
   if (posts.some((p) => p.teamId !== target.teamId)) {
-    return Response.json({ error: "別のチームのスレッドは統合できません" }, { status: 400 });
+    return Response.json({ error: await serverTx("別のチームのスレッドは統合できません", "Threads of different teams can’t be merged") }, { status: 400 });
   }
   if (!(await isTeamAdmin(userId, target.teamId))) {
-    return Response.json({ error: "スレッドを統合できるのはスタッフのみです" }, { status: 403 });
+    return Response.json({ error: await serverTx("スレッドを統合できるのはスタッフのみです", "Only staff can merge threads") }, { status: 403 });
   }
 
   // The others in the order they were posted.

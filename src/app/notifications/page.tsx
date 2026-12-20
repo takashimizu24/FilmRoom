@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx, type Tx } from "@/components/LangContext";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -17,23 +18,23 @@ interface ActivityItem {
   snippet: string | null;
 }
 
-function timeAgo(iso: string): string {
+function timeAgo(iso: string, tx: Tx): string {
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.floor(diff / 60000);
-  if (m < 1) return "たった今";
-  if (m < 60) return `${m}分前`;
+  if (m < 1) return tx("たった今", "just now");
+  if (m < 60) return tx(`${m}分前`, `${m} min ago`);
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}時間前`;
+  if (h < 24) return tx(`${h}時間前`, `${h} h ago`);
   const d = Math.floor(h / 24);
-  if (d < 7) return `${d}日前`;
-  return new Date(iso).toLocaleDateString("ja-JP");
+  if (d < 7) return tx(`${d}日前`, `${d} d ago`);
+  return new Date(iso).toLocaleDateString(tx("ja-JP", "en-US"));
 }
 
-function itemLabel(it: ActivityItem): string {
-  if (it.kind === "comment") return `${it.actorName}さんがコメントしました`;
-  if (it.media === "video") return `${it.actorName}さんが動画を投稿しました`;
-  if (it.media === "image") return `${it.actorName}さんが画像を投稿しました`;
-  return `${it.actorName}さんが投稿を追加しました`;
+function itemLabel(it: ActivityItem, tx: Tx): string {
+  if (it.kind === "comment") return tx(`${it.actorName}さんがコメントしました`, `${it.actorName} commented`);
+  if (it.media === "video") return tx(`${it.actorName}さんが動画を投稿しました`, `${it.actorName} posted a video`);
+  if (it.media === "image") return tx(`${it.actorName}さんが画像を投稿しました`, `${it.actorName} posted an image`);
+  return tx(`${it.actorName}さんが投稿を追加しました`, `${it.actorName} added a post`);
 }
 
 function Glyph({ it }: { it: ActivityItem }) {
@@ -48,6 +49,7 @@ function Glyph({ it }: { it: ActivityItem }) {
 }
 
 export default function NotificationsPage() {
+  const tx = useTx();
   const { data: session, status } = useSession();
   const [items, setItems] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -85,18 +87,18 @@ export default function NotificationsPage() {
   if (status === "unauthenticated") {
     return (
       <div className="max-w-2xl mx-auto px-4 py-12 text-center text-neutral-500">
-        <Link href="/login" className="text-neutral-300 hover:text-neutral-100 transition">ログイン</Link>してください。
+        <Link href="/login" className="text-neutral-300 hover:text-neutral-100 transition">{tx("ログイン", "Log in")}</Link>{tx("してください。", " to continue.")}
       </div>
     );
   }
 
   return (
     <div className="px-4 sm:px-8 py-8">
-      <h1 className="text-2xl font-bold text-neutral-100 mb-6">お知らせ</h1>
+      <h1 className="text-2xl font-bold text-neutral-100 mb-6">{tx("お知らせ", "Notifications")}</h1>
 
       {items.length === 0 ? (
         <div className="text-center py-16 text-neutral-500 text-sm">
-          まだお知らせはありません。<br />動画やコメントが追加されると、ここに表示されます。
+          {tx("まだお知らせはありません。", "No notifications yet.")}<br />{tx("動画やコメントが追加されると、ここに表示されます。", "New videos and comments show up here.")}
         </div>
       ) : (
         <ul className="glass rounded-xl divide-y divide-line overflow-hidden">
@@ -111,15 +113,15 @@ export default function NotificationsPage() {
                   <Glyph it={it} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start gap-2">
-                      <span className="text-sm text-neutral-200">{itemLabel(it)}</span>
-                      {isNew && <span className="shrink-0 w-2 h-2 rounded-full bg-sky-400 mt-1.5" aria-label="新着" />}
+                      <span className="text-sm text-neutral-200">{itemLabel(it, tx)}</span>
+                      {isNew && <span className="shrink-0 w-2 h-2 rounded-full bg-sky-400 mt-1.5" aria-label={tx("新着", "New")} />}
                     </div>
                     <div className="text-xs text-neutral-400 truncate mt-0.5">{it.postTitle}</div>
                     {it.snippet && (
-                      <div className="text-xs text-neutral-500 truncate mt-0.5">「{it.snippet}」</div>
+                      <div className="text-xs text-neutral-500 truncate mt-0.5">{tx(`「${it.snippet}」`, `“${it.snippet}”`)}</div>
                     )}
                   </div>
-                  <time className="shrink-0 text-[11px] text-neutral-600 mt-0.5">{timeAgo(it.createdAt)}</time>
+                  <time className="shrink-0 text-[11px] text-neutral-600 mt-0.5">{timeAgo(it.createdAt, tx)}</time>
                 </Link>
               </li>
             );

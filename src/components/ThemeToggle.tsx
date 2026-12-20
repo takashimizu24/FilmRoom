@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/LangContext";
 import { useSyncExternalStore } from "react";
 import { readThemePref, setThemePref, subscribeThemePref, type ThemePref } from "@/lib/theme";
 
@@ -23,15 +24,16 @@ const MoonIcon = () => (
   </svg>
 );
 
-const OPTIONS: { value: ThemePref; label: string; icon: () => React.ReactElement }[] = [
-  { value: "system", label: "自動", icon: MonitorIcon },
-  { value: "light", label: "ライト", icon: SunIcon },
-  { value: "dark", label: "ダーク", icon: MoonIcon },
+const OPTIONS: { value: ThemePref; label: [ja: string, en: string]; icon: () => React.ReactElement }[] = [
+  { value: "system", label: ["自動", "Auto"], icon: MonitorIcon },
+  { value: "light", label: ["ライト", "Light"], icon: SunIcon },
+  { value: "dark", label: ["ダーク", "Dark"], icon: MoonIcon },
 ];
 
 const serverPref = (): ThemePref => "system";
 
 export default function ThemeToggle() {
+  const tx = useTx();
   // The preference lives in localStorage, which the server can't see — so it's
   // read as an external store, with "system" as the server-side snapshot.
   // Following the OS live is handled by the init script in the layout, which
@@ -40,7 +42,7 @@ export default function ThemeToggle() {
 
   return (
     <div>
-      <div className="text-xs text-neutral-500 mb-1.5">外観</div>
+      <div className="text-xs text-neutral-500 mb-1.5">{tx("外観", "Appearance")}</div>
       <div className="flex gap-1 p-1 rounded-lg bg-lift border border-line">
         {OPTIONS.map((o) => {
           const active = pref === o.value;
@@ -58,7 +60,7 @@ export default function ThemeToggle() {
               }`}
             >
               <Icon />
-              {o.label}
+              {tx(...o.label)}
             </button>
           );
         })}

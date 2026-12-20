@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/LangContext";
 import { useEffect, useState } from "react";
 import { contrastText } from "@/lib/color";
 import { useIme } from "@/lib/ime";
@@ -19,6 +20,7 @@ interface TagGroup {
 const UNGROUPED = "__ungrouped__";
 
 export default function TagManager({ teamId }: { teamId: string }) {
+  const tx = useTx();
   const [tags, setTags] = useState<Tag[]>([]);
   const [groups, setGroups] = useState<TagGroup[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,7 +72,7 @@ export default function TagManager({ teamId }: { teamId: string }) {
     setCreating(false);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data.error || "グループを作成できませんでした");
+      setError(data.error || tx("グループを作成できませんでした", "Couldn’t create the group"));
       return;
     }
     const created: TagGroup = await res.json();
@@ -79,7 +81,7 @@ export default function TagManager({ teamId }: { teamId: string }) {
   }
 
   async function removeGroup(g: TagGroup) {
-    if (!window.confirm(`グループ「${g.name}」を削除しますか？（タグ自体は残ります）`)) return;
+    if (!window.confirm(tx(`グループ「${g.name}」を削除しますか？（タグ自体は残ります）`, `Delete the group “${g.name}”? (Its tags stay.)`))) return;
     const res = await fetch(`/api/tag-groups?id=${g.id}`, { method: "DELETE" });
     if (!res.ok) return;
     setGroups((prev) => prev.filter((x) => x.id !== g.id));
@@ -89,15 +91,15 @@ export default function TagManager({ teamId }: { teamId: string }) {
   // Tags listed under their group, with the ungrouped ones last.
   const sections = [
     ...groups.map((g) => ({ key: g.id, title: g.name, group: g, items: tags.filter((t) => t.tagGroupId === g.id) })),
-    { key: UNGROUPED, title: "未分類", group: null, items: tags.filter((t) => !t.tagGroupId) },
+    { key: UNGROUPED, title: tx("未分類", "Ungrouped"), group: null, items: tags.filter((t) => !t.tagGroupId) },
   ].filter((s) => s.group !== null || s.items.length > 0);
 
   return (
     <div className="glass rounded-xl overflow-hidden mt-6">
       <div className="bg-lift px-4 py-3 border-b border-line">
-        <h2 className="font-semibold text-neutral-300">タグ</h2>
+        <h2 className="font-semibold text-neutral-300">{tx("タグ", "Tags")}</h2>
         <p className="text-xs text-neutral-500 mt-0.5">
-          グループを作ると、タグが増えても一覧が見やすくなります。
+          {tx("グループを作ると、タグが増えても一覧が見やすくなります。", "Groups keep the list easy to read as tags grow.")}
         </p>
       </div>
 
@@ -117,7 +119,7 @@ export default function TagManager({ teamId }: { teamId: string }) {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && composing(e)) e.preventDefault();
                 }}
-                placeholder="新しいタググループ名（例：オフェンス）"
+                placeholder={tx("新しいタググループ名（例：オフェンス）", "New tag group (e.g. Offense)")}
                 className="flex-1 min-w-0 px-3 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-sm text-neutral-100 placeholder-neutral-500 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
               />
               <button
@@ -125,7 +127,7 @@ export default function TagManager({ teamId }: { teamId: string }) {
                 disabled={creating || !newGroup.trim()}
                 className="shrink-0 px-4 py-2 bg-cta hover:bg-cta-hover disabled:opacity-40 rounded-lg text-sm text-cta-ink transition"
               >
-                追加
+                {tx("追加", "Add")}
               </button>
             </form>
             {error && <p className="text-red-400 text-xs mt-2">{error}</p>}
@@ -133,7 +135,7 @@ export default function TagManager({ teamId }: { teamId: string }) {
 
           {tags.length === 0 ? (
             <div className="px-4 py-3 text-sm text-neutral-500">
-              まだタグがありません。投稿やクリップにタグを付けるとここに表示されます。
+              {tx("まだタグがありません。投稿やクリップにタグを付けるとここに表示されます。", "No tags yet. Tags put on posts and clips show up here.")}
             </div>
           ) : (
             sections.map((section) => (
@@ -149,14 +151,14 @@ export default function TagManager({ teamId }: { teamId: string }) {
                       onClick={() => removeGroup(section.group!)}
                       className="text-xs text-neutral-500 hover:text-red-300 transition"
                     >
-                      グループを削除
+                      {tx("グループを削除", "Delete group")}
                     </button>
                   )}
                 </div>
 
                 {section.items.length === 0 ? (
                   <p className="px-4 py-3 text-xs text-neutral-600">
-                    このグループのタグはまだありません。下のタグの「グループ」から選ぶと入ります。
+                    {tx("このグループのタグはまだありません。下のタグの「グループ」から選ぶと入ります。", "No tags in this group yet. Add one with the group menu next to a tag below.")}
                   </p>
                 ) : (
                   <ul className="divide-y divide-line">
@@ -180,10 +182,10 @@ export default function TagManager({ teamId }: { teamId: string }) {
                         <select
                           value={t.tagGroupId ?? ""}
                           onChange={(e) => setGroup(t.name, e.target.value || null)}
-                          aria-label={`#${t.name} のグループ`}
+                          aria-label={tx(`#${t.name} のグループ`, `Group of #${t.name}`)}
                           className="shrink-0 max-w-[9rem] bg-neutral-800 border border-neutral-700 rounded-lg text-xs text-neutral-300 px-2 py-1.5 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
                         >
-                          <option value="">未分類</option>
+                          <option value="">{tx("未分類", "Ungrouped")}</option>
                           {groups.map((g) => (
                             <option key={g.id} value={g.id}>
                               {g.name}
@@ -196,7 +198,7 @@ export default function TagManager({ teamId }: { teamId: string }) {
                           value={t.color || "#3b82f6"}
                           onChange={(e) => setColor(t.name, e.target.value)}
                           className="w-8 h-8 rounded cursor-pointer bg-transparent border border-neutral-700 p-0 shrink-0"
-                          title="色を選ぶ"
+                          title={tx("色を選ぶ", "Choose a colour")}
                         />
                         {t.color && (
                           <button

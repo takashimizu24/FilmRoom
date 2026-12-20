@@ -1,3 +1,4 @@
+import { serverTx } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { isTeamMember } from "@/lib/team";
@@ -43,7 +44,7 @@ export async function POST(request: NextRequest) {
   const existing = await prisma.tagGroup.findUnique({
     where: { teamId_name: { teamId, name: name.trim() } },
   });
-  if (existing) return Response.json({ error: "同じ名前のグループがあります" }, { status: 409 });
+  if (existing) return Response.json({ error: await serverTx("同じ名前のグループがあります", "There is already a group with this name") }, { status: 409 });
 
   const group = await prisma.tagGroup.create({
     data: { teamId, name: name.trim() },

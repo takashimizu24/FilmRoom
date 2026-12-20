@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/LangContext";
 import { useState, useRef } from "react";
 import type { Block } from "@/lib/types";
 import TagAutocomplete from "./TagAutocomplete";
@@ -130,6 +131,7 @@ export default function BlockEditor({
   tagSuggestions?: TagSuggestion[];
   mediaLibrary?: MediaItem[];
 }) {
+  const tx = useTx();
   const [uploading, setUploading] = useState<number | null>(null);
   const [uploadProgress, setUploadProgress] = useState<string | null>(null); // "Uploading 2 of 5…"
   const [conversionNotice, setConversionNotice] = useState(false); // a .MOV was uploaded
@@ -256,8 +258,11 @@ export default function BlockEditor({
     const MAX_UPLOAD_BYTES = 500 * 1024 * 1024; // 500MB — trim longer footage into shorter clips
     if (file.size > MAX_UPLOAD_BYTES) {
       alert(
-        `「${file.name}」は ${MB(file.size)} あり、1ファイルの上限 500MB を超えています。\n` +
-          `短く分割してからアップロードしてください。`
+        tx(
+          `「${file.name}」は ${MB(file.size)} あり、1ファイルの上限 500MB を超えています。\n` +
+            `短く分割してからアップロードしてください。`,
+          `“${file.name}” is ${MB(file.size)}, over the 500MB limit per file.\nPlease split it into shorter clips.`
+        )
       );
       return null;
     }
@@ -283,14 +288,20 @@ export default function BlockEditor({
       }
       const { error } = await res.json().catch(() => ({ error: null }));
       alert(
-        `「${file.name}」(${MB(file.size)}) をアップロードできませんでした。\n` +
-          `${error || `サーバーエラー (${res.status})`}`
+        tx(
+          `「${file.name}」(${MB(file.size)}) をアップロードできませんでした。\n` + `${error || `サーバーエラー (${res.status})`}`,
+          `“${file.name}” (${MB(file.size)}) couldn’t be uploaded.\n` + `${error || `Server error (${res.status})`}`
+        )
       );
       return null;
     } catch (err) {
       alert(
-        `「${file.name}」(${MB(file.size)}) の送信中に接続が切れました。\n` +
-          `通信環境を確認して、もう一度お試しください。\n(${String(err).slice(0, 120)})`
+        tx(
+          `「${file.name}」(${MB(file.size)}) の送信中に接続が切れました。\n` +
+            `通信環境を確認して、もう一度お試しください。\n(${String(err).slice(0, 120)})`,
+          `The connection was lost while sending “${file.name}” (${MB(file.size)}).\n` +
+            `Check your connection and try again.\n(${String(err).slice(0, 120)})`
+        )
       );
       return null;
     }
@@ -506,7 +517,7 @@ export default function BlockEditor({
                 type="text"
                 value={block.groupTitle ?? ""}
                 onChange={(e) => updateBlock(i, { ...block, groupTitle: e.target.value })}
-                placeholder="グループ名（任意）"
+                placeholder={tx("グループ名（任意）", "Group name (optional)")}
                 className="w-40 sm:w-56 px-2 py-1 bg-neutral-800 border border-neutral-700 rounded-lg text-xs text-neutral-100 placeholder-neutral-600 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
               />
               <button
@@ -519,7 +530,7 @@ export default function BlockEditor({
                 }}
                 className="text-[11px] text-neutral-500 hover:text-neutral-300 transition shrink-0"
               >
-                区切りを解除
+                {tx("区切りを解除", "Remove divider")}
               </button>
               <span className="h-px flex-1 bg-sky-400/30" />
             </div>
@@ -531,7 +542,7 @@ export default function BlockEditor({
                 onClick={() => updateBlock(i, { ...block, groupStart: true })}
                 className="text-[11px] text-neutral-500 hover:text-neutral-200 border border-line hover:border-line-strong rounded-full px-2.5 py-0.5 transition shrink-0"
               >
-                ここで区切る
+                {tx("ここで区切る", "Divide here")}
               </button>
               <span className="h-px flex-1 bg-lift-2" />
             </div>
@@ -543,7 +554,7 @@ export default function BlockEditor({
               type="text"
               value={block.groupTitle ?? ""}
               onChange={(e) => updateBlock(i, { ...block, groupTitle: e.target.value })}
-              placeholder="グループ名（任意）"
+              placeholder={tx("グループ名（任意）", "Group name (optional)")}
               className="w-40 sm:w-56 px-2 py-1 bg-neutral-800 border border-neutral-700 rounded-lg text-xs text-neutral-100 placeholder-neutral-600 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
             />
           </div>
@@ -753,9 +764,9 @@ export default function BlockEditor({
                     {missingMedia.has(`${i}:${j}`) && (
                       <div className="absolute inset-0 rounded-lg bg-red-950/80 border border-red-500/60 flex items-center justify-center px-1 text-center">
                         <span className="text-[10px] leading-tight text-red-200">
-                          ファイルなし
+                          {tx("ファイルなし", "File missing")}
                           <br />
-                          削除して入れ直す
+                          {tx("削除して入れ直す", "Delete and add it again")}
                         </span>
                       </div>
                     )}
@@ -824,8 +835,10 @@ export default function BlockEditor({
 
       {conversionNotice && (
         <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-200">
-          .MOV
-          の動画は、保存したあとに自動でMP4へ変換されます（変換が終わるまでPCでは再生できないことがあります）。
+          {tx(
+            ".MOV の動画は、保存したあとに自動でMP4へ変換されます（変換が終わるまでPCでは再生できないことがあります）。",
+            ".MOV videos are converted to MP4 after you save (until that finishes they may not play on a PC)."
+          )}
         </div>
       )}
 

@@ -4,6 +4,8 @@ import "./globals.css";
 import SessionProvider from "@/components/SessionProvider";
 import { BoardFilterProvider } from "@/components/BoardFilterContext";
 import Header from "@/components/Header";
+import { LangProvider } from "@/components/LangContext";
+import { serverLang } from "@/lib/lang";
 import { themeInitScript } from "@/lib/theme";
 
 // Rendered per request, never prebuilt: prebuilt pages go out with a year of shared caching, and the schedule app's
@@ -36,7 +38,7 @@ export const viewport: Viewport = {
   themeColor: "#08080a",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -55,12 +57,14 @@ export default function RootLayout({
             request (the header, the badge and the page each ask for /api/teams at once; every request costs
             a trip through the schedule app's server). Each caller gets its own copy of the response. */}
         <script dangerouslySetInnerHTML={{ __html: basePathScript }} />
-        <SessionProvider>
-          <BoardFilterProvider>
-            <Header />
-            <main className="flex-1 pb-10 sm:pb-0">{children}</main>
-          </BoardFilterProvider>
-        </SessionProvider>
+        <LangProvider value={await serverLang()}>
+          <SessionProvider>
+            <BoardFilterProvider>
+              <Header />
+              <main className="flex-1 pb-10 sm:pb-0">{children}</main>
+            </BoardFilterProvider>
+          </SessionProvider>
+        </LangProvider>
       </body>
     </html>
   );

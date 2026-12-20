@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/LangContext";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -146,6 +147,7 @@ function PostCard({
   /** The schedule's event this post is linked from, if any. */
   ev?: EventMark;
 }) {
+  const tx = useTx();
   const { videos, links } = getMediaCounts(post.blocks);
   // Title and tags share a line when they fit. When they don't, the tags go to the second line together;
   // only a title that itself takes two lines has them run on after it (two lines in all).
@@ -166,9 +168,9 @@ function PostCard({
   const label = post.group ? post.group.color ?? accent : "var(--fr-mute)";
   const kind = post.group?.name ?? "Post";
   const counts: [() => React.ReactElement, number, string][] = [
-    [VideoGlyph, videos, "動画"],
-    [LinkGlyph, links, "リンク"],
-    [CommentGlyph, post._count.messages, "コメント"],
+    [VideoGlyph, videos, tx("動画", "Videos")],
+    [LinkGlyph, links, tx("リンク", "Links")],
+    [CommentGlyph, post._count.messages, tx("コメント", "Comments")],
   ];
   return (
     <div className="fr-row" style={{ ["--ac" as string]: accent }}>
@@ -281,6 +283,7 @@ function MediaBlock({ block }: { block: Block }) {
 }
 
 export default function HomePage() {
+  const tx = useTx();
   const { status } = useSession();
   const router = useRouter();
   const [posts, setPosts] = useState<Post[]>([]);
@@ -513,7 +516,7 @@ export default function HomePage() {
     });
     setMerging(false);
     if (!res.ok) {
-      setMergeError((await res.json().catch(() => null))?.error ?? "統合できませんでした");
+      setMergeError((await res.json().catch(() => null))?.error ?? tx("統合できませんでした", "Couldn’t merge"));
       return;
     }
     setMergeOpen(false);
@@ -524,7 +527,7 @@ export default function HomePage() {
   return (
     <div className="px-4 sm:px-8 py-8">
       <div className="flex items-baseline gap-2 mb-6 min-w-0">
-        <h1 className={`fr-h1${filtering ? " is-ja" : ""} text-neutral-100 shrink-0`}>{filtering ? "検索結果" : "Posts"}</h1>
+        <h1 className={`fr-h1${filtering && tx(true, false) ? " is-ja" : ""} text-neutral-100 shrink-0`}>{filtering ? tx("検索結果", "Results") : "Posts"}</h1>
         {!anyFilter && teamCount > 1 && activeTeamName && (
           <span className="fr-team text-neutral-500 truncate min-w-0" title={activeTeamName}>
             {activeTeamName}
@@ -537,13 +540,13 @@ export default function HomePage() {
               onClick={() => setFilterOpen(true)}
               aria-haspopup="dialog"
               aria-expanded={filterOpen}
-              aria-label={filterCount > 0 ? `絞り込み（${filterCount}件選択中）` : undefined}
+              aria-label={filterCount > 0 ? tx(`絞り込み（${filterCount}件選択中）`, `Filter (${filterCount} on)`) : undefined}
               className={`fr-edit${filterCount > 0 ? " is-on" : ""} h-8 px-3 rounded-lg text-sm font-semibold transition inline-flex items-center gap-1.5`}
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden className="block">
                 <path d="M1.5 3.5h11M3.5 7h7M5.5 10.5h3" />
               </svg>
-              <span>絞り込み</span>
+              <span>{tx("絞り込み", "Filter")}</span>
               {filterCount > 0 && <span className="tabular-nums">{filterCount}</span>}
             </button>
           )}
@@ -553,13 +556,13 @@ export default function HomePage() {
               onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
               className={`fr-edit${selecting ? " is-on" : ""} h-8 px-3 rounded-lg text-sm font-semibold transition`}
             >
-              {selecting ? "完了" : "編集"}
+              {selecting ? tx("完了", "Done") : tx("編集", "Edit")}
             </button>
           )}
         </div>
       </div>
       {selecting && (
-        <p className="-mt-3 mb-5 text-sm text-neutral-400">統合するスレッドを選んでください（2つ以上）</p>
+        <p className="-mt-3 mb-5 text-sm text-neutral-400">{tx("統合するスレッドを選んでください（2つ以上）", "Choose the threads to merge (2 or more)")}</p>
       )}
 
       {/* What is currently narrowing the board. The controls themselves are in
@@ -570,7 +573,7 @@ export default function HomePage() {
           {activeGroup && (
             <button
               onClick={() => setActiveGroupId(null)}
-              aria-label={`${activeGroup.name} の絞り込みを解除`}
+              aria-label={tx(`${activeGroup.name} の絞り込みを解除`, `Remove filter: ${activeGroup.name}`)}
               style={groupBandStyle(activeGroup.color ?? accent)}
               className="fr-gchip is-small"
             >
@@ -585,7 +588,7 @@ export default function HomePage() {
             <button
               key={name}
               onClick={() => toggleTag(name)}
-              aria-label={`#${name} の絞り込みを解除`}
+              aria-label={tx(`#${name} の絞り込みを解除`, `Remove filter: #${name}`)}
               style={{
                 backgroundColor: hexAlpha(colorMap.get(name), 0.16) ?? "var(--lift-2)",
                 color: colorMap.get(name) ?? "var(--n-200)",
@@ -602,10 +605,10 @@ export default function HomePage() {
           {searchTerm && (
             <button
               onClick={() => setTitleQuery("")}
-              aria-label="タイトル検索を解除"
+              aria-label={tx("タイトル検索を解除", "Clear the title search")}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs border border-line bg-lift text-neutral-300 backdrop-blur-md transition hover:bg-lift-2"
             >
-              「{titleQuery.trim()}」
+              {tx(`「${titleQuery.trim()}」`, `“${titleQuery.trim()}”`)}
               <span aria-hidden className="text-sm leading-none opacity-70">
                 ×
               </span>
@@ -616,7 +619,7 @@ export default function HomePage() {
             onClick={clearFilters}
             className="px-3 py-1 rounded-full text-xs text-neutral-400 hover:text-neutral-100 transition"
           >
-            絞り込みを解除
+            {tx("絞り込みを解除", "Clear filters")}
           </button>
         </div>
       )}
@@ -626,13 +629,13 @@ export default function HomePage() {
         mediaItems.length === 0 && matchedPosts.length === 0 ? (
           <div className="text-center py-12 text-neutral-500">
             <p className="mb-2">
-              {activeTags.length > 0 ? `${tagLabel} に一致する結果はありません` : "一致する結果はありません"}
+              {activeTags.length > 0 ? tx(`${tagLabel} に一致する結果はありません`, `No results for ${tagLabel}`) : tx("一致する結果はありません", "No results")}
             </p>
             <button
               onClick={clearFilters}
               className="text-neutral-400 hover:text-neutral-200 text-sm transition"
             >
-              絞り込みを解除
+              {tx("絞り込みを解除", "Clear filters")}
             </button>
           </div>
         ) : (
@@ -640,7 +643,7 @@ export default function HomePage() {
             {matchedPosts.length > 0 && (
               <section>
                 <h2 className="text-sm font-semibold text-neutral-400 mb-3">
-                  ポスト <span className="text-neutral-600">({matchedPosts.length})</span>
+                  {tx("ポスト", "Posts")} <span className="text-neutral-600">({matchedPosts.length})</span>
                 </h2>
                 <div className="fr-list">
                   {matchedPosts.map((post) => (
@@ -653,7 +656,7 @@ export default function HomePage() {
             {mediaItems.length > 0 && (
               <section>
                 <h2 className="text-sm font-semibold text-neutral-400 mb-3">
-                  スレッド <span className="text-neutral-600">({mediaItems.length})</span>
+                  {tx("スレッド", "Threads")} <span className="text-neutral-600">({mediaItems.length})</span>
                 </h2>
                 <div className="space-y-6">
                   {mediaItems.map(({ key, post, title, items }) => (
@@ -753,14 +756,14 @@ export default function HomePage() {
       {selecting && (
         <div className="fr-mergebar fixed inset-x-0 z-[55] flex justify-center px-4 pointer-events-none">
           <div className="pointer-events-auto glass-strong rounded-full pl-5 pr-1.5 h-12 flex items-center gap-3">
-            <span className="text-sm text-neutral-300 tabular-nums whitespace-nowrap">{selected.length} 件選択</span>
+            <span className="text-sm text-neutral-300 tabular-nums whitespace-nowrap">{selected.length} {tx("件選択", "selected")}</span>
             <button
               type="button"
               disabled={selected.length < 2}
               onClick={openMerge}
               className="h-9 px-4 rounded-full text-sm font-semibold bg-[#ff5100] text-white transition hover:brightness-110 disabled:bg-white/10 disabled:text-neutral-500"
             >
-              統合
+              {tx("統合", "Merge")}
             </button>
           </div>
         </div>
@@ -789,10 +792,10 @@ export default function HomePage() {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="merge-title" className="text-base font-semibold text-neutral-100 mb-1">
-              スレッドを統合
+              {tx("スレッドを統合", "Merge threads")}
             </h2>
             <p className="text-sm text-neutral-400 mb-4">
-              残すスレッドを選んでください。ほかのスレッドの動画・テキスト・コメントはその後ろに移り、元のスレッドはなくなります。
+              {tx("残すスレッドを選んでください。ほかのスレッドの動画・テキスト・コメントはその後ろに移り、元のスレッドはなくなります。", "Choose the thread to keep. The videos, text and comments of the others move to the end of it, and those threads are removed.")}
             </p>
             <div className="space-y-2 mb-5 max-h-[45vh] overflow-y-auto">
               {selectedPosts.map((p) => (
@@ -826,7 +829,7 @@ export default function HomePage() {
                 onClick={() => setMergeOpen(false)}
                 className="h-9 px-4 rounded-lg text-sm text-neutral-300 bg-white/[0.07] hover:bg-white/10 transition"
               >
-                キャンセル
+                {tx("キャンセル", "Cancel")}
               </button>
               <button
                 type="button"
@@ -834,7 +837,7 @@ export default function HomePage() {
                 onClick={doMerge}
                 className="h-9 px-4 rounded-lg text-sm font-semibold bg-[#ff5100] text-white hover:brightness-110 transition disabled:opacity-60"
               >
-                {merging ? "統合中…" : `${selectedPosts.length} 件を統合`}
+                {merging ? tx("統合中…", "Merging…") : tx(`${selectedPosts.length} 件を統合`, `Merge ${selectedPosts.length}`)}
               </button>
             </div>
           </div>

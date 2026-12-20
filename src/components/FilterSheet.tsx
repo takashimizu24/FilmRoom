@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/LangContext";
 import { useEffect, useRef } from "react";
 import { useBoardFilter } from "./BoardFilterContext";
 import FilterControls, { type FilterGroup, type FilterTag } from "./FilterControls";
@@ -21,6 +22,7 @@ export default function FilterSheet({
   accent: string;
   count: number;
 }) {
+  const tx = useTx();
   const { activeGroupId, setActiveGroupId, activeTags, setActiveTags } = useBoardFilter();
   const panel = useRef<HTMLDivElement>(null);
   const any = activeGroupId !== null || activeTags.length > 0;
@@ -54,7 +56,7 @@ export default function FilterSheet({
       >
         <div className="flex items-center justify-between px-4 pt-4 pb-3">
           <h2 id="filter-title" className="text-base font-semibold text-neutral-100">
-            絞り込み
+            {tx("絞り込み", "Filter")}
           </h2>
           {any && (
             <button
@@ -65,7 +67,7 @@ export default function FilterSheet({
               }}
               className="h-8 px-2 -mr-2 text-sm text-neutral-400 hover:text-neutral-100 transition"
             >
-              すべて解除
+              {tx("すべて解除", "Clear all")}
             </button>
           )}
         </div>
@@ -74,7 +76,7 @@ export default function FilterSheet({
         </div>
         <div className="px-4 pt-3">
           <button type="button" onClick={onClose} className="fr-fdone w-full h-11 rounded-xl text-sm font-semibold transition">
-            {count} 件を表示
+            {tx(`${count} 件を表示`, `Show ${count}`)}
           </button>
         </div>
       </div>

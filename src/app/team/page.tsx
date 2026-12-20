@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/LangContext";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -39,6 +40,7 @@ function ChevronIcon({ open }: { open: boolean }) {
 }
 
 export default function TeamPage() {
+  const tx = useTx();
   const { data: session, status } = useSession();
   const [team, setTeam] = useState<TeamDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -287,7 +289,7 @@ export default function TeamPage() {
             aria-expanded={showSettings}
           >
             <span className="font-semibold inline-flex items-center gap-2">
-              <GearIcon /> 設定
+              <GearIcon /> {tx("設定", "Settings")}
             </span>
             <ChevronIcon open={showSettings} />
           </button>
@@ -295,9 +297,9 @@ export default function TeamPage() {
           {showSettings && (
             <div className="px-4 pb-4 pt-2 border-t border-line">
               <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-4">
-                <h3 className="text-sm font-semibold text-red-300">チームを削除</h3>
+                <h3 className="text-sm font-semibold text-red-300">{tx("チームを削除", "Delete team")}</h3>
                 <p className="text-xs text-neutral-400 mt-1 mb-3">
-                  投稿・動画・コメント・タグ・グループがすべて完全に削除されます。元に戻せません。
+                  {tx("投稿・動画・コメント・タグ・グループがすべて完全に削除されます。元に戻せません。", "All posts, videos, comments, tags and groups are deleted for good. This can’t be undone.")}
                 </p>
 
                 {!showDelete ? (
@@ -305,14 +307,14 @@ export default function TeamPage() {
                     onClick={() => setShowDelete(true)}
                     className="text-xs font-medium text-red-400 hover:text-red-300 border border-red-400/40 hover:border-red-300/70 rounded-md px-3 py-1.5 transition"
                   >
-                    チームを削除する
+                    {tx("チームを削除する", "Delete this team")}
                   </button>
                 ) : (
                   <div className="space-y-2">
                     <label className="block text-xs text-neutral-400">
-                      最終確認：チーム名{" "}
+                      {tx("最終確認：チーム名", "Final check: type")}{" "}
                       <span className="text-neutral-200 font-medium">{team.name}</span>{" "}
-                      を正確に入力すると削除ボタンが押せます。
+                      {tx("を正確に入力すると削除ボタンが押せます。", "exactly to enable the delete button.")}
                     </label>
                     <input
                       type="text"
@@ -328,7 +330,7 @@ export default function TeamPage() {
                         disabled={deleting || confirmName.trim() !== team.name}
                         className="text-xs font-medium text-white bg-red-600 hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-md px-3 py-1.5 transition"
                       >
-                        {deleting ? "削除中…" : "完全に削除する"}
+                        {deleting ? tx("削除中…", "Deleting…") : tx("完全に削除する", "Delete for good")}
                       </button>
                       <button
                         onClick={() => {
@@ -337,7 +339,7 @@ export default function TeamPage() {
                         }}
                         className="text-xs text-neutral-400 hover:text-neutral-200 px-3 py-1.5"
                       >
-                        キャンセル
+                        {tx("キャンセル", "Cancel")}
                       </button>
                     </div>
                   </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/LangContext";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -16,6 +17,7 @@ interface TagSuggestion {
 }
 
 export default function EditPostPage() {
+  const tx = useTx();
   const params = useParams();
   const id = params.id as string;
   const router = useRouter();
@@ -156,7 +158,7 @@ export default function EditPostPage() {
   if (!canManage) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-12 text-center text-neutral-500">
-        <p className="mb-2">この投稿を編集できるのは、投稿者とチーム管理者のみです。</p>
+        <p className="mb-2">{tx("この投稿を編集できるのは、投稿者とチーム管理者のみです。", "Only the author and team admins can edit this post.")}</p>
         <Link href={`/posts/${id}`} className="text-neutral-400 hover:text-neutral-200 text-sm transition">
           Back to post
         </Link>

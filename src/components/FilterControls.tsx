@@ -1,5 +1,6 @@
 "use client";
 
+import { useTx } from "@/components/LangContext";
 import { useBoardFilter } from "./BoardFilterContext";
 import {
   groupBandStyle,
@@ -42,6 +43,7 @@ export default function FilterControls({
   accent: string;
   onPick?: () => void;
 }) {
+  const tx = useTx();
   const {
     activeGroupId,
     setActiveGroupId,
@@ -74,7 +76,7 @@ export default function FilterControls({
     if (ungrouped.length > 0) {
       grouped.push({
         key: "__ungrouped__",
-        title: grouped.length > 0 ? "未分類" : null,
+        title: grouped.length > 0 ? tx("未分類", "Ungrouped") : null,
         items: ungrouped,
       });
     }
@@ -86,7 +88,7 @@ export default function FilterControls({
       {groups.length > 0 && (
         <section className="px-4 pb-4">
           <h2 className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
-            グループ
+            {tx("グループ", "Groups")}
           </h2>
           <div className="flex flex-wrap gap-2">
             <button
@@ -98,7 +100,7 @@ export default function FilterControls({
               className={`fr-gchip is-plain${activeGroupId === null ? "" : " is-off"}`}
             >
               {activeGroupId === null && <Check />}
-              <span>すべて</span>
+              <span>{tx("すべて", "All")}</span>
             </button>
             {groups.map((g) => {
               const active = activeGroupId === g.id;
@@ -127,7 +129,7 @@ export default function FilterControls({
       {tags.length > 0 && (
         <section className="px-4 pb-4 border-t border-line pt-4">
           <h2 className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
-            タグ
+            {tx("タグ", "Tags")}
           </h2>
 
           <div className="mb-3">
@@ -138,7 +140,7 @@ export default function FilterControls({
               }}
               className={`fr-tchip ${tagPillClass} ${tagPillFallback(activeTags.length === 0)}`}
             >
-              <span>すべて</span>
+              <span>{tx("すべて", "All")}</span>
             </button>
           </div>
 
@@ -176,7 +178,7 @@ export default function FilterControls({
 
           {activeTags.length >= 2 && (
             <div className="mt-3 flex items-center gap-2 text-xs text-neutral-400">
-              <span>一致:</span>
+              <span>{tx("一致:", "Match:")}</span>
               <div className="inline-flex rounded-lg overflow-hidden">
                 <button
                   onClick={() => setMatchMode("and")}
@@ -186,7 +188,7 @@ export default function FilterControls({
                       : "bg-neutral-800 text-neutral-400 hover:bg-neutral-700"
                   }`}
                 >
-                  すべて
+                  {tx("すべて", "All")}
                 </button>
                 <button
                   onClick={() => setMatchMode("or")}
@@ -196,7 +198,7 @@ export default function FilterControls({
                       : "bg-neutral-800 text-neutral-400 hover:bg-neutral-700"
                   }`}
                 >
-                  いずれか
+                  {tx("いずれか", "Any")}
                 </button>
               </div>
             </div>
