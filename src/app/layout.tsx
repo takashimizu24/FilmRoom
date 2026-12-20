@@ -43,10 +43,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const lang = await serverLang();
   return (
     // The init script below sets `data-theme` on <html> before React hydrates,
     // so the attribute is expected to differ from the server-rendered markup.
-    <html lang="en" className={`${geistSans.variable} ${barlow.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" data-lang={lang} className={`${geistSans.variable} ${barlow.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col font-[family-name:var(--font-geist-sans)]">
         {/* First thing in the body, so the chosen theme is in place before the
             page paints rather than flashing dark and then correcting. */}
@@ -57,7 +58,7 @@ export default async function RootLayout({
             request (the header, the badge and the page each ask for /api/teams at once; every request costs
             a trip through the schedule app's server). Each caller gets its own copy of the response. */}
         <script dangerouslySetInnerHTML={{ __html: basePathScript }} />
-        <LangProvider value={await serverLang()}>
+        <LangProvider value={lang}>
           <SessionProvider>
             <BoardFilterProvider>
               <Header />
