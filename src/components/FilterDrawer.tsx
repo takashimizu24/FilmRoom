@@ -4,31 +4,8 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
-import { useBoardFilter } from "./BoardFilterContext";
 import ThemeToggle from "./ThemeToggle";
-import { FolderIcon } from "./GroupBadge";
-import {
-  groupChipClass,
-  groupChipStyle,
-  tagPillClass,
-  tagPillFallback,
-  tagPillStyle,
-} from "@/lib/chipStyles";
-
-interface Group {
-  id: string;
-  name: string;
-  color: string | null;
-  count: number;
-}
-
-interface Tag {
-  name: string;
-  count: number;
-  color: string | null;
-  tagGroupId?: string | null;
-  tagGroupName?: string | null;
-}
+import FilterControls, { type FilterGroup, type FilterTag } from "./FilterControls";
 
 const CloseIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="block">
@@ -76,18 +53,8 @@ export default function FilterDrawer({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const {
-    activeGroupId,
-    setActiveGroupId,
-    activeTags,
-    toggleTag,
-    setActiveTags,
-    matchMode,
-    setMatchMode,
-  } = useBoardFilter();
-
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [tags, setTags] = useState<Tag[]>([]);
+  const [groups, setGroups] = useState<FilterGroup[]>([]);
+  const [tags, setTags] = useState<FilterTag[]>([]);
 
   useEffect(() => {
     if (!teamId) return;
@@ -126,35 +93,6 @@ export default function FilterDrawer({
     }
   }
 
-  // Tags listed under their group so the list stays readable as it grows;
-  // ungrouped ones last, and unlabelled when they're the only ones.
-  const tagSections = (() => {
-    const byGroup = new Map<string, { key: string; title: string | null; items: Tag[] }>();
-    const ungrouped: Tag[] = [];
-    for (const tag of tags) {
-      if (!tag.tagGroupId) {
-        ungrouped.push(tag);
-        continue;
-      }
-      const section = byGroup.get(tag.tagGroupId) ?? {
-        key: tag.tagGroupId,
-        title: tag.tagGroupName ?? null,
-        items: [],
-      };
-      section.items.push(tag);
-      byGroup.set(tag.tagGroupId, section);
-    }
-    const grouped = [...byGroup.values()];
-    if (ungrouped.length > 0) {
-      grouped.push({
-        key: "__ungrouped__",
-        title: grouped.length > 0 ? "未分類" : null,
-        items: ungrouped,
-      });
-    }
-    return grouped;
-  })();
-
   return (
     <>
       {/* Scrim. Kept mounted so the sheet can animate back out. */}
@@ -191,121 +129,7 @@ export default function FilterDrawer({
           </button>
         </div>
 
-        {groups.length > 0 && (
-          <section className="px-4 pb-4">
-            <h2 className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
-              グループ
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => {
-                  setActiveGroupId(null);
-                  goToBoard();
-                }}
-                style={groupChipStyle(null, activeGroupId === null)}
-                className={groupChipClass}
-              >
-                すべて
-              </button>
-              {groups.map((g) => {
-                const active = activeGroupId === g.id;
-                return (
-                  <button
-                    key={g.id}
-                    onClick={() => {
-                      setActiveGroupId(active ? null : g.id);
-                      goToBoard();
-                    }}
-                    style={groupChipStyle(g.color, active)}
-                    className={`${groupChipClass} inline-flex items-center gap-1.5`}
-                  >
-                    <FolderIcon />
-                    {g.name} ({g.count})
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {tags.length > 0 && (
-          <section className="px-4 pb-4 border-t border-line pt-4">
-            <h2 className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
-              タグ
-            </h2>
-
-            <div className="mb-3">
-              <button
-                onClick={() => {
-                  setActiveTags([]);
-                  goToBoard();
-                }}
-                className={`${tagPillClass} ${tagPillFallback(activeTags.length === 0)}`}
-              >
-                すべて
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {tagSections.map((section) => (
-                <div key={section.key}>
-                  {section.title && (
-                    <h3 className="text-[11px] font-semibold text-neutral-500 mb-1.5">
-                      {section.title}
-                    </h3>
-                  )}
-                  <div className="flex flex-wrap gap-2">
-                    {section.items.map((tag) => {
-                      const selected = activeTags.includes(tag.name);
-                      return (
-                        <button
-                          key={tag.name}
-                          onClick={() => {
-                            toggleTag(tag.name);
-                            goToBoard();
-                          }}
-                          aria-pressed={selected}
-                          style={tagPillStyle(tag.color, selected)}
-                          className={`${tagPillClass} ${tag.color ? "" : tagPillFallback(selected)}`}
-                        >
-                          {selected ? "✓ " : ""}#{tag.name} ({tag.count})
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {activeTags.length >= 2 && (
-              <div className="mt-3 flex items-center gap-2 text-xs text-neutral-400">
-                <span>一致:</span>
-                <div className="inline-flex rounded-lg border border-neutral-700 overflow-hidden">
-                  <button
-                    onClick={() => setMatchMode("and")}
-                    className={`px-2.5 py-1 transition ${
-                      matchMode === "and"
-                        ? "bg-neutral-200 text-neutral-900"
-                        : "bg-neutral-800 text-neutral-400 hover:bg-neutral-700"
-                    }`}
-                  >
-                    すべて
-                  </button>
-                  <button
-                    onClick={() => setMatchMode("or")}
-                    className={`px-2.5 py-1 transition border-l border-neutral-700 ${
-                      matchMode === "or"
-                        ? "bg-neutral-200 text-neutral-900"
-                        : "bg-neutral-800 text-neutral-400 hover:bg-neutral-700"
-                    }`}
-                  >
-                    いずれか
-                  </button>
-                </div>
-              </div>
-            )}
-          </section>
-        )}
+        <FilterControls groups={groups} tags={tags} onPick={goToBoard} />
 
         <section className="px-4 py-4 border-t border-line">
           <ThemeToggle />

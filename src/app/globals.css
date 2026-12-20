@@ -574,3 +574,17 @@ body {
 
 /* The phone header's magnifier: its ink (lens + handle) centred in the button. */
 header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0.33px); }
+
+/* The board's filter sheet. Inside the schedule app on a phone its bottom clears that app's floating menu. */
+.fr-fpanel { max-height: 82dvh; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+.fr-fdone { background: #ffffff; color: #0c0c0c; }
+:root[data-theme="light"] .fr-fdone { background: #0c0c0c; color: #ffffff; }
+@media (hover: hover) { .fr-fdone:hover { opacity: 0.85; } }
+@media (max-width: 639px) {
+  html[data-embed] .fr-fpanel { padding-bottom: calc(6.25rem + env(safe-area-inset-bottom)); }
+  .fr-fpanel { animation: fr-rise 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes fr-rise { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .fr-fpanel { animation: none; } }
+/* its choices: filled, no outlines (like the app's other buttons), tall enough for a thumb */
+.fr-fpanel section button { border-color: transparent !important; box-shadow: none !important; min-height: 34px; padding: 0 13px; font-size: 13px; line-height: 1; display: inline-flex; align-items: center; }

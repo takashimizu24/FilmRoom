@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { YouTubePlayer, UploadedVideo } from "@/components/VideoPlayer";
 import MediaCarousel from "@/components/MediaCarousel";
 import GroupBadge, { FolderIcon } from "@/components/GroupBadge";
 import TagList from "@/components/TagList";
+import FilterSheet from "@/components/FilterSheet";
 import { useBoardFilter } from "@/components/BoardFilterContext";
 import { groupChipStyle } from "@/lib/chipStyles";
 import { groupBlocks, hasGroups } from "@/lib/blocks";
@@ -293,6 +294,8 @@ export default function HomePage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const closeFilter = useCallback(() => setFilterOpen(false), []);
   const [mergeOpen, setMergeOpen] = useState(false);
   const [keepId, setKeepId] = useState<string | null>(null);
   const [merging, setMerging] = useState(false);
@@ -478,6 +481,8 @@ export default function HomePage() {
   // but it does have to be visible — with the group tabs now in the menu, the
   // chip row is the only thing saying why the board is shorter than usual.
   const anyFilter = filtering || activeGroup !== null;
+  // On the filter button: how many groups and tags are picked (the title search has its own box).
+  const filterCount = activeTags.length + (activeGroup ? 1 : 0);
   // The schedule app's team colours: women's blue, otherwise (men's) orange.
   const accent = /女|women|ladies/i.test(activeTeamName ?? "") ? "#5979ff" : "#ff5100";
 
@@ -519,27 +524,39 @@ export default function HomePage() {
   return (
     <div className="px-4 sm:px-8 py-8">
       <div className="flex items-baseline gap-2 mb-6 min-w-0">
-        <h1 className="text-2xl font-bold text-neutral-100 shrink-0">
-          {activeTags.length > 0
-            ? `検索結果 ${tagLabel}`
-            : searchTerm
-              ? "検索結果"
-              : "Posts"}
-        </h1>
+        <h1 className="text-2xl font-bold text-neutral-100 shrink-0">{filtering ? "検索結果" : "Posts"}</h1>
         {!anyFilter && teamCount > 1 && activeTeamName && (
           <span className="text-sm text-neutral-500 truncate min-w-0" title={activeTeamName}>
             {activeTeamName}
           </span>
         )}
-        {isAdmin && !filtering && filteredPosts.length > 1 && (
-          <button
-            type="button"
-            onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
-            className={`fr-edit${selecting ? " is-on" : ""} ml-auto shrink-0 self-center h-8 px-3 rounded-lg text-sm font-semibold transition`}
-          >
-            {selecting ? "完了" : "編集"}
-          </button>
-        )}
+        <div className="ml-auto shrink-0 self-start flex items-center gap-2">
+          {!selecting && (groups.length > 0 || tags.length > 0) && (
+            <button
+              type="button"
+              onClick={() => setFilterOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={filterOpen}
+              aria-label={filterCount > 0 ? `絞り込み（${filterCount}件選択中）` : undefined}
+              className={`fr-edit${filterCount > 0 ? " is-on" : ""} h-8 px-3 rounded-lg text-sm font-semibold transition inline-flex items-center gap-1.5`}
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden className="block">
+                <path d="M1.5 3.5h11M3.5 7h7M5.5 10.5h3" />
+              </svg>
+              <span>絞り込み</span>
+              {filterCount > 0 && <span className="tabular-nums">{filterCount}</span>}
+            </button>
+          )}
+          {isAdmin && !filtering && filteredPosts.length > 1 && (
+            <button
+              type="button"
+              onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+              className={`fr-edit${selecting ? " is-on" : ""} h-8 px-3 rounded-lg text-sm font-semibold transition`}
+            >
+              {selecting ? "完了" : "編集"}
+            </button>
+          )}
+        </div>
       </div>
       {selecting && (
         <p className="-mt-3 mb-5 text-sm text-neutral-400">統合するスレッドを選んでください（2つ以上）</p>
@@ -749,6 +766,15 @@ export default function HomePage() {
             </button>
           </div>
         </div>
+      )}
+
+      {filterOpen && (
+        <FilterSheet
+          onClose={closeFilter}
+          groups={groups}
+          tags={tags}
+          count={filtering ? matchedPosts.length + mediaItems.length : filteredPosts.length}
+        />
       )}
 
       {mergeOpen && (
