@@ -6,6 +6,10 @@ import { BoardFilterProvider } from "@/components/BoardFilterContext";
 import Header from "@/components/Header";
 import { themeInitScript } from "@/lib/theme";
 
+// Rendered per request, never prebuilt: prebuilt pages go out with a year of shared caching, and the schedule app's
+// CDN, which this is served through, then kept showing the previous version after a deploy.
+export const dynamic = "force-dynamic";
+
 const basePathScript = `(function(){var B="/film",f=window.fetch,P={};window.fetch=function(i,o){if(typeof i==="string"&&i.charAt(0)==="/"&&i.charAt(1)!=="/"&&i.indexOf(B+"/")!==0)i=B+i;if(typeof i==="string"&&(!o||(!o.body&&!o.signal&&(!o.method||o.method==="GET")))){var p=P[i];if(!p){p=P[i]=f.call(this,i,o);var d=function(){delete P[i]};p.then(d,d)}return p.then(function(r){return r.clone()})}return f.call(this,i,o)};try{if(window.self!==window.top)document.documentElement.setAttribute("data-embed","")}catch(e){document.documentElement.setAttribute("data-embed","")}})();`;
 
 const geistSans = Geist({
