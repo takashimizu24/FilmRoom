@@ -5,6 +5,7 @@ import SessionProvider from "@/components/SessionProvider";
 import { BoardFilterProvider } from "@/components/BoardFilterContext";
 import Header from "@/components/Header";
 import { LangProvider } from "@/components/LangContext";
+import { auth } from "@/lib/auth";
 import { serverLang } from "@/lib/lang";
 import { themeInitScript } from "@/lib/theme";
 
@@ -43,7 +44,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const lang = await serverLang();
+  // who is signed in goes out with the page, so the browser need not ask before it can show anything
+  const [lang, session] = await Promise.all([serverLang(), auth().catch(() => null)]);
   return (
     // The init script below sets `data-theme` on <html> before React hydrates,
     // so the attribute is expected to differ from the server-rendered markup.
@@ -59,7 +61,7 @@ export default async function RootLayout({
             a trip through the schedule app's server). Each caller gets its own copy of the response. */}
         <script dangerouslySetInnerHTML={{ __html: basePathScript }} />
         <LangProvider value={lang}>
-          <SessionProvider>
+          <SessionProvider session={session}>
             <BoardFilterProvider>
               <Header />
               <main className="flex-1 pb-10 sm:pb-0">{children}</main>
