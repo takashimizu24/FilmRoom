@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
+import { teamAccent } from "@/lib/color";
 import FilterControls, { type FilterGroup, type FilterTag } from "./FilterControls";
 
 const CloseIcon = () => (
@@ -129,7 +130,7 @@ export default function FilterDrawer({
           </button>
         </div>
 
-        <FilterControls groups={groups} tags={tags} onPick={goToBoard} />
+        <FilterControls groups={groups} tags={tags} accent={teamAccent(teams.find((t) => t.id === teamId)?.name)} onPick={goToBoard} />
 
         <section className="px-4 py-4 border-t border-line">
           <ThemeToggle />

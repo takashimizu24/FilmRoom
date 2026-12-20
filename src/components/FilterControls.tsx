@@ -1,10 +1,8 @@
 "use client";
 
 import { useBoardFilter } from "./BoardFilterContext";
-import { FolderIcon } from "./GroupBadge";
 import {
-  groupChipClass,
-  groupChipStyle,
+  groupBandStyle,
   tagPillClass,
   tagPillFallback,
   tagPillStyle,
@@ -25,14 +23,23 @@ export interface FilterTag {
   tagGroupName?: string | null;
 }
 
+const Check = () => (
+  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="block shrink-0">
+    <path d="M1.4 5.4 3.9 7.9 8.6 2.1" />
+  </svg>
+);
+
 /** The group and tag pickers, shared by the header's menu and the board's filter sheet. */
 export default function FilterControls({
   groups,
   tags,
+  accent,
   onPick,
 }: {
   groups: FilterGroup[];
   tags: FilterTag[];
+  /** The team colour, which a group without its own takes (as on the cards). */
+  accent: string;
   onPick?: () => void;
 }) {
   const {
@@ -87,10 +94,11 @@ export default function FilterControls({
                 setActiveGroupId(null);
                 onPick?.();
               }}
-              style={groupChipStyle(null, activeGroupId === null)}
-              className={groupChipClass}
+              aria-pressed={activeGroupId === null}
+              className={`fr-gchip is-plain${activeGroupId === null ? "" : " is-off"}`}
             >
-              すべて
+              {activeGroupId === null && <Check />}
+              <span>すべて</span>
             </button>
             {groups.map((g) => {
               const active = activeGroupId === g.id;
@@ -102,11 +110,13 @@ export default function FilterControls({
                     onPick?.();
                   }}
                   aria-pressed={active}
-                    style={groupChipStyle(g.color, active)}
-                  className={`${groupChipClass} inline-flex items-center gap-1.5`}
+                  style={groupBandStyle(g.color ?? accent)}
+                  className={`fr-gchip${activeGroupId === null || active ? "" : " is-off"}`}
                 >
-                  {active ? <span aria-hidden>✓</span> : <FolderIcon />}
-                  {g.name} ({g.count})
+                  {active && <Check />}
+                  <span>
+                    {g.name} <small>{g.count}</small>
+                  </span>
                 </button>
               );
             })}
@@ -126,9 +136,9 @@ export default function FilterControls({
                 setActiveTags([]);
                 onPick?.();
               }}
-              className={`${tagPillClass} ${tagPillFallback(activeTags.length === 0)}`}
+              className={`fr-tchip ${tagPillClass} ${tagPillFallback(activeTags.length === 0)}`}
             >
-              すべて
+              <span>すべて</span>
             </button>
           </div>
 
@@ -152,9 +162,10 @@ export default function FilterControls({
                         }}
                         aria-pressed={selected}
                         style={tagPillStyle(tag.color, selected)}
-                        className={`${tagPillClass} ${tag.color ? "" : tagPillFallback(selected)}`}
+                        className={`fr-tchip ${tagPillClass} ${tag.color ? "" : tagPillFallback(selected)}`}
                       >
-                        {selected ? "✓ " : ""}#{tag.name} ({tag.count})
+                        {selected && <Check />}
+                        <span>#{tag.name} ({tag.count})</span>
                       </button>
                     );
                   })}
@@ -166,7 +177,7 @@ export default function FilterControls({
           {activeTags.length >= 2 && (
             <div className="mt-3 flex items-center gap-2 text-xs text-neutral-400">
               <span>一致:</span>
-              <div className="inline-flex rounded-lg border border-neutral-700 overflow-hidden">
+              <div className="inline-flex rounded-lg overflow-hidden">
                 <button
                   onClick={() => setMatchMode("and")}
                   className={`px-2.5 py-1 transition ${
@@ -179,7 +190,7 @@ export default function FilterControls({
                 </button>
                 <button
                   onClick={() => setMatchMode("or")}
-                  className={`px-2.5 py-1 transition border-l border-neutral-700 ${
+                  className={`px-2.5 py-1 transition ${
                     matchMode === "or"
                       ? "bg-neutral-200 text-neutral-900"
                       : "bg-neutral-800 text-neutral-400 hover:bg-neutral-700"

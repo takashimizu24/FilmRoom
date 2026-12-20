@@ -586,5 +586,27 @@ header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0
 }
 @keyframes fr-rise { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .fr-fpanel { animation: none; } }
-/* its choices: filled, no outlines (like the app's other buttons), tall enough for a thumb */
-.fr-fpanel section button { border-color: transparent !important; box-shadow: none !important; min-height: 34px; padding: 0 13px; font-size: 13px; line-height: 1; display: inline-flex; align-items: center; }
+/* Its choices (here, in the header's menu and above a filtered list): filled, no outlines. A group is the band of
+   its card: solid in the group's colour, the same condensed capitals. A tag keeps its own tint, in the cards' tag face. */
+.fr-gchip, .fr-tchip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 7.6px 13px 8.4px; border: 0; text-align: left; }
+.fr-gchip {
+  --gc: #5d5d58;
+  --gt: #ffffff;
+  border-radius: 8px;
+  background: var(--gc);
+  color: var(--gt);
+  font-family: var(--font-barlow), "Hiragino Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 17px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  transition: opacity 0.15s;
+}
+:root[data-theme="light"] .fr-gchip.is-plain { --gc: #b9b7b0; --gt: #1c1b19; }
+.fr-gchip small { margin-left: 3px; font-size: inherit; font-weight: 500; }
+.fr-gchip.is-off { opacity: 0.5; }
+.fr-tchip { font-family: var(--font-barlow), "Hiragino Sans", sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 0.01em; line-height: 17px; }
+.fr-gchip.is-small, .fr-tchip.is-small { min-height: 28px; padding: 5.5px 11px; font-size: 13px; }
+.fr-fpanel { font-family: var(--font-barlow), "Hiragino Sans", sans-serif; }

@@ -7,13 +7,13 @@ import Link from "next/link";
 import type { Block } from "@/lib/types";
 import { YouTubePlayer, UploadedVideo } from "@/components/VideoPlayer";
 import MediaCarousel from "@/components/MediaCarousel";
-import GroupBadge, { FolderIcon } from "@/components/GroupBadge";
+import GroupBadge from "@/components/GroupBadge";
 import TagList from "@/components/TagList";
 import FilterSheet from "@/components/FilterSheet";
 import { useBoardFilter } from "@/components/BoardFilterContext";
-import { groupChipStyle } from "@/lib/chipStyles";
+import { groupBandStyle } from "@/lib/chipStyles";
 import { groupBlocks, hasGroups } from "@/lib/blocks";
-import { hexAlpha, inkOn } from "@/lib/color";
+import { hexAlpha, inkOn, teamAccent } from "@/lib/color";
 
 interface Tag {
   name: string;
@@ -484,7 +484,7 @@ export default function HomePage() {
   // On the filter button: how many groups and tags are picked (the title search has its own box).
   const filterCount = activeTags.length + (activeGroup ? 1 : 0);
   // The schedule app's team colours: women's blue, otherwise (men's) orange.
-  const accent = /女|women|ladies/i.test(activeTeamName ?? "") ? "#5979ff" : "#ff5100";
+  const accent = teamAccent(activeTeamName);
 
   // Merge mode helpers. Selected posts keep the order they were picked in; the first picked is the default to keep.
   const selectedPosts = selected
@@ -571,11 +571,10 @@ export default function HomePage() {
             <button
               onClick={() => setActiveGroupId(null)}
               aria-label={`${activeGroup.name} の絞り込みを解除`}
-              style={groupChipStyle(activeGroup.color, true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium backdrop-blur-md backdrop-saturate-150 transition"
+              style={groupBandStyle(activeGroup.color ?? accent)}
+              className="fr-gchip is-small"
             >
-              <FolderIcon />
-              {activeGroup.name}
+              <span>{activeGroup.name}</span>
               <span aria-hidden className="text-sm leading-none opacity-70">
                 ×
               </span>
@@ -588,13 +587,12 @@ export default function HomePage() {
               onClick={() => toggleTag(name)}
               aria-label={`#${name} の絞り込みを解除`}
               style={{
-                backgroundColor: hexAlpha(colorMap.get(name), 0.16) ?? "rgba(255,255,255,0.06)",
-                borderColor: hexAlpha(colorMap.get(name), 0.4) ?? "rgba(255,255,255,0.12)",
-                color: colorMap.get(name) ?? "#d4d4d4",
+                backgroundColor: hexAlpha(colorMap.get(name), 0.16) ?? "var(--lift-2)",
+                color: colorMap.get(name) ?? "var(--n-200)",
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs border backdrop-blur-md transition hover:brightness-125"
+              className="fr-tchip is-small rounded-full transition hover:brightness-125"
             >
-              #{name}
+              <span>#{name}</span>
               <span aria-hidden className="text-sm leading-none opacity-70">
                 ×
               </span>
@@ -773,6 +771,7 @@ export default function HomePage() {
           onClose={closeFilter}
           groups={groups}
           tags={tags}
+          accent={accent}
           count={filtering ? matchedPosts.length + mediaItems.length : filteredPosts.length}
         />
       )}

@@ -12,11 +12,13 @@ export default function FilterSheet({
   onClose,
   groups,
   tags,
+  accent,
   count,
 }: {
   onClose: () => void;
   groups: FilterGroup[];
   tags: FilterTag[];
+  accent: string;
   count: number;
 }) {
   const { activeGroupId, setActiveGroupId, activeTags, setActiveTags } = useBoardFilter();
@@ -68,7 +70,7 @@ export default function FilterSheet({
           )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <FilterControls groups={groups} tags={tags} />
+          <FilterControls groups={groups} tags={tags} accent={accent} />
         </div>
         <div className="px-4 pt-3">
           <button type="button" onClick={onClose} className="fr-fdone w-full h-11 rounded-xl text-sm font-semibold transition">

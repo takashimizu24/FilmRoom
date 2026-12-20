@@ -41,3 +41,8 @@ export function inkOn(hex?: string | null): string {
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.5 ? "#0c0c0c" : "#ffffff";
 }
+
+/** The schedule app's team colour: women's blue, otherwise (men's) orange. Also stands in for a group with no colour. */
+export function teamAccent(teamName?: string | null): string {
+  return /女|women|ladies/i.test(teamName ?? "") ? "#5979ff" : "#ff5100";
+}
