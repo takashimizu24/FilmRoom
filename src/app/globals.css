@@ -627,3 +627,6 @@ html[data-lang="en"] :is(.fr-team, .fr-counts) { --en: 0px; }
 
 /* the schedule picker on the post screen: dates in Barlow, as on the board */
 .fr-num { font-family: var(--font-barlow), sans-serif; font-weight: 600; }
+
+/* No rubber-band at the page's ends (the fixed header stays put, and nothing slides under it) */
+html, body { overscroll-behavior: none; }

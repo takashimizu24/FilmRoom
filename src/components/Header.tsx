@@ -1,7 +1,7 @@
 "use client";
 
 import { useTx } from "@/components/LangContext";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -73,12 +73,26 @@ export default function Header() {
     window.location.href = "/film/";
   }
 
+  // The bar is fixed to the top of the screen (not sticky: on iPhone a sticky bar is pulled along when the page
+  // is dragged past its ends). Its height, which grows when the phone search box opens, is kept in --frh for
+  // the space left above the page.
+  const barRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--frh", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
     <>
       {/* A white bar in every theme: inside the schedule app it sits right under that app's own dark
           header, and a dark bar there read as one with it. Across the whole width, with the schedule
           site's side margins (16px, 32px from tablet width). */}
-      <header className="fr-header bg-white text-[#141414] sticky top-0 z-50">
+      <header ref={barRef} className="fr-header bg-white text-[#141414] fixed top-0 inset-x-0 z-50">
         <div className="px-4 sm:px-8 h-14 flex items-center justify-between gap-2 sm:gap-4">
           <Link href="/timeline" className="shrink-0 flex items-center" aria-label="FilmRoom home">
             <svg viewBox={LOGO_VIEWBOX} fill="currentColor" role="img" aria-label="FilmRoom" className="block h-4 sm:h-[18px] w-auto">
@@ -200,6 +214,7 @@ export default function Header() {
         )}
 
       </header>
+      <div aria-hidden="true" className="shrink-0" style={{ height: "var(--frh, 56px)" }} />
 
       {/* Outside the header: its backdrop-blur makes it a containing block, so a
           fixed drawer nested inside would be trapped in the 56px-tall bar. */}
