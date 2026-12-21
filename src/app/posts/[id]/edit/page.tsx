@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import BlockEditor from "@/components/BlockEditor";
 import TagAutocomplete from "@/components/TagAutocomplete";
+import SchedulePicker, { useSchedule } from "@/components/SchedulePicker";
 import UnsavedChangesGuard from "@/components/UnsavedChangesGuard";
 import type { MediaItem } from "@/components/MediaPicker";
 import type { Block } from "@/lib/types";
@@ -20,6 +21,7 @@ export default function EditPostPage() {
   const tx = useTx();
   const params = useParams();
   const id = params.id as string;
+  const sched = useSchedule(id);
   const router = useRouter();
   const { data: session, status } = useSession();
 
@@ -35,6 +37,12 @@ export default function EditPostPage() {
   const [groupId, setGroupId] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // ?link=…: the post was made, but linking it to the schedule failed (see the new post screen)
+  useEffect(() => {
+    const l = new URLSearchParams(window.location.search).get("link");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (l) setError(tx("投稿は保存しましたが、予定に紐付けられませんでした：", "Saved, but not linked to the schedule: ") + l);
+  }, [tx]);
   const [deleting, setDeleting] = useState(false);
   // Snapshot of the loaded post, to detect unsaved edits.
   const initialSnapshot = useRef<string>("");
@@ -118,6 +126,12 @@ export default function EditPostPage() {
       return false;
     }
 
+    const linkErr = await sched.save(id);
+    if (linkErr) {
+      setError(tx("投稿は保存しましたが、予定に紐付けられませんでした：", "Saved, but not linked to the schedule: ") + linkErr);
+      return false;
+    }
+
     // Mark clean so leaving now doesn't re-prompt.
     initialSnapshot.current = JSON.stringify({ title, blocks: nonEmptyBlocks, tags, groupId: groupId || "" });
     return true;
@@ -134,6 +148,8 @@ export default function EditPostPage() {
   async function handleDelete() {
     if (!confirm("Delete this post? This cannot be undone.")) return;
     setDeleting(true);
+    // the schedule's links to this post go with it (best effort: a stale link only leads to a missing post)
+    await sched.unlinkAll();
     const res = await fetch(`/api/posts/${id}`, { method: "DELETE" });
     if (res.ok) {
       router.push("/timeline");
@@ -215,6 +231,8 @@ export default function EditPostPage() {
             </select>
           </div>
         )}
+
+        <SchedulePicker s={sched} />
 
         <div>
           <label className="block text-sm font-medium text-neutral-400 mb-1">Tags</label>

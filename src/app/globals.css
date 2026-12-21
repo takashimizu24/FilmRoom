@@ -624,3 +624,6 @@ header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0
 html[data-lang="en"] { --en: 1px; }
 /* (the team beside POSTS and the counts column have no room for it) */
 html[data-lang="en"] :is(.fr-team, .fr-counts) { --en: 0px; }
+
+/* the schedule picker on the post screen: dates in Barlow, as on the board */
+.fr-num { font-family: var(--font-barlow), sans-serif; font-weight: 600; }

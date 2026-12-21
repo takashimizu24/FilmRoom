@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import BlockEditor from "@/components/BlockEditor";
 import TagAutocomplete from "@/components/TagAutocomplete";
+import SchedulePicker, { useSchedule } from "@/components/SchedulePicker";
 import type { MediaItem } from "@/components/MediaPicker";
 import type { Block } from "@/lib/types";
 
@@ -38,6 +39,7 @@ export default function NewPostPage() {
   const [groupId, setGroupId] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const sched = useSchedule();
 
   useEffect(() => {
     if (!session) return;
@@ -118,7 +120,9 @@ export default function NewPostPage() {
     }
 
     const post = await res.json();
-    router.push(`/posts/${post.id}`);
+    // the post is saved; a failed schedule link is only said, on the post's edit screen, where it can be tried again
+    const linkErr = await sched.save(post.id);
+    router.push(linkErr ? `/posts/${post.id}/edit?link=${encodeURIComponent(linkErr)}` : `/posts/${post.id}`);
   }
 
   return (
@@ -187,6 +191,8 @@ export default function NewPostPage() {
             </select>
           </div>
         )}
+
+        <SchedulePicker s={sched} />
 
         <div>
           <label className="block text-sm font-medium text-neutral-400 mb-1">Tags</label>
