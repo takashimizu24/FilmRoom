@@ -321,6 +321,7 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
     const root = document.documentElement;
     const overflow = root.style.overflow;
     root.style.overflow = "hidden";
+    root.setAttribute("data-vfull", ""); // nothing underneath needs drawing
     // Inside the schedule app, the frame itself goes over that app's header and bottom menu.
     let frame: HTMLElement | null = null;
     let frameStyle = "";
@@ -338,6 +339,7 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
     return () => {
       if (frame) frame.style.cssText = frameStyle;
       root.style.overflow = overflow;
+      root.removeAttribute("data-vfull");
       if (el.hasAttribute("popover")) {
         if (el.isConnected) el.hidePopover();
         el.removeAttribute("popover");
@@ -628,7 +630,7 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
         {!playing && (!full || holdPaused) && (
           <div className="absolute inset-0 z-[15] flex items-center justify-center pointer-events-none">
             {holdPaused ? (
-              <div className="h-16 w-16 rounded-full bg-black/45 backdrop-blur-sm flex items-center justify-center text-white [&_svg]:h-8 [&_svg]:w-8">
+              <div className="h-16 w-16 rounded-full bg-black/45 flex items-center justify-center text-white [&_svg]:h-8 [&_svg]:w-8">
                 <PauseIcon />
               </div>
             ) : (
@@ -641,7 +643,7 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
                   ensureLoaded();
                   videoRef.current?.play();
                 }}
-                className="pointer-events-auto h-16 w-16 rounded-full bg-black/45 hover:bg-black/60 backdrop-blur-sm flex items-center justify-center text-white transition [&_svg]:h-8 [&_svg]:w-8"
+                className="pointer-events-auto h-16 w-16 rounded-full bg-black/45 hover:bg-black/60 flex items-center justify-center text-white transition [&_svg]:h-8 [&_svg]:w-8"
               >
                 <PlayIcon />
               </button>
@@ -653,8 +655,8 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
             of pixels otherwise shows undimmed, as a bright line. */}
         <div
           onPointerDown={() => bumpControls()}
-          className={`fr-bar absolute -inset-x-px -bottom-0.5 z-20 px-[13px] pt-10 pb-2.5 bg-gradient-to-t from-black/80 via-black/40 to-transparent transition-opacity duration-200 ${
-            controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+          className={`fr-bar absolute -inset-x-px -bottom-0.5 z-20 px-[13px] pt-10 pb-2.5 bg-gradient-to-t from-black/80 via-black/40 to-transparent transition-[opacity,visibility] duration-200 ${
+            controlsVisible ? "opacity-100" : "invisible opacity-0 pointer-events-none"
           }`}
         >
           <input

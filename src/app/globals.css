@@ -812,14 +812,17 @@ html[data-lang="en"] .fr-add .fr-lat { top: 0; }
   margin: 0; padding: 0; border: 0; color: #ffffff; touch-action: none; overscroll-behavior: contain;
 }
 .fr-player[data-turned] { inset: 50% auto auto 50%; width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); }
-.fr-mid { position: absolute; inset: 0; z-index: 15; display: flex; align-items: center; justify-content: center; gap: 36px; pointer-events: none; transition: opacity 0.2s; }
+.fr-mid { position: absolute; inset: 0; z-index: 15; display: flex; align-items: center; justify-content: center; gap: 36px; pointer-events: none; transition: opacity 0.2s, visibility 0.2s; }
 .fr-mid button, .fr-ftop button { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(0, 0, 0, 0.45); color: #ffffff; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .fr-mid button { width: 60px; height: 60px; }
 .fr-mid button svg { width: 34px; height: 34px; }
 .fr-mid .is-play { width: 72px; height: 72px; }
-.fr-ftop { position: absolute; top: calc(12px + var(--st)); left: calc(12px + var(--sl)); right: calc(12px + var(--sr)); z-index: 40; display: flex; justify-content: space-between; pointer-events: none; transition: opacity 0.2s; }
+.fr-ftop { position: absolute; top: calc(12px + var(--st)); left: calc(12px + var(--sl)); right: calc(12px + var(--sr)); z-index: 40; display: flex; justify-content: space-between; pointer-events: none; transition: opacity 0.2s, visibility 0.2s; }
 .fr-ftop button { width: 44px; height: 44px; }
-.is-off:is(.fr-mid, .fr-ftop) { opacity: 0; }
+/* (put away, not just see-through: layers over a playing video cost an iPhone work on every frame) */
+.is-off:is(.fr-mid, .fr-ftop) { opacity: 0; visibility: hidden; }
+html[data-vfull] body { visibility: hidden; }
+html[data-vfull] .fr-player[data-full="page"] { visibility: visible; }
 .is-off:is(.fr-mid, .fr-ftop) button { pointer-events: none; }
 .fr-mid button:active, .fr-ftop button:active { background: rgba(255, 255, 255, 0.28); }
 .fr-player[data-full] .fr-bar { padding: 40px calc(17px + var(--sr)) calc(12px + var(--sb)) calc(17px + var(--sl)); }
