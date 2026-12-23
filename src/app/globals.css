@@ -822,5 +822,5 @@ html[data-lang="en"] .fr-add .fr-lat { top: 0; }
 .is-off:is(.fr-mid, .fr-ftop) { opacity: 0; }
 .is-off:is(.fr-mid, .fr-ftop) button { pointer-events: none; }
 .fr-mid button:active, .fr-ftop button:active { background: rgba(255, 255, 255, 0.28); }
-.fr-player[data-full] .fr-bar { padding: 40px calc(16px + var(--sr)) calc(10px + var(--sb)) calc(16px + var(--sl)); }
+.fr-player[data-full] .fr-bar { padding: 40px calc(17px + var(--sr)) calc(12px + var(--sb)) calc(17px + var(--sl)); }
 .fr-player[data-full] .fr-bar button { min-width: 40px; min-height: 40px; }

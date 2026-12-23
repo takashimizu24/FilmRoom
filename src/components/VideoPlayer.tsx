@@ -649,10 +649,11 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
           </div>
         )}
 
-        {/* Control bar */}
+        {/* Control bar. Its shade reaches past the player's edges (which clip it): on an iPhone the video's last row
+            of pixels otherwise shows undimmed, as a bright line. */}
         <div
           onPointerDown={() => bumpControls()}
-          className={`fr-bar absolute inset-x-0 bottom-0 z-20 px-3 pt-10 pb-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent transition-opacity duration-200 ${
+          className={`fr-bar absolute -inset-x-px -bottom-0.5 z-20 px-[13px] pt-10 pb-2.5 bg-gradient-to-t from-black/80 via-black/40 to-transparent transition-opacity duration-200 ${
             controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
         >
