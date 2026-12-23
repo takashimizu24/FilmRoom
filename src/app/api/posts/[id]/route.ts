@@ -53,6 +53,7 @@ export async function GET(
       author: { select: { name: true } },
       tags: true,
       group: true,
+      team: { select: { name: true } },
       messages: {
         include: { user: { select: { name: true } } },
         orderBy: { createdAt: "asc" },

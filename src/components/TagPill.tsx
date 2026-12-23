@@ -4,13 +4,13 @@
 export default function TagPill({ name, color }: { name: string; color?: string | null }) {
   return (
     <span
-      className="text-xs"
+      className="fr-tagp"
       style={{
         // The tag's hue reads fine on a dark ground but is too pale on a light
         // one, so the theme decides how far it's pulled toward the text colour.
         color: color
           ? `color-mix(in srgb, ${color} var(--hue-ink-mix), var(--hue-ink-base))`
-          : "var(--n-500)",
+          : "var(--fr-tag-ink)",
       }}
     >
       #{name}

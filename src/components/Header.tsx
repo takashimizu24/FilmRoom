@@ -149,7 +149,7 @@ export default function Header() {
                 >
                   <BellIcon />
                   {unread > 0 && (
-                    <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-sky-500 text-white text-[10px] font-bold leading-4 text-center">
+                    <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full fr-num bg-sky-500 text-white text-[11px] leading-4 text-center">
                       {unread > 9 ? "9+" : unread}
                     </span>
                   )}
@@ -158,10 +158,10 @@ export default function Header() {
                 <Link
                   href="/posts/new"
                   aria-label="New Post"
-                  className="bg-[#141414] text-white h-9 w-9 sm:w-auto sm:pl-2.5 sm:pr-3 rounded-lg text-sm hover:bg-black transition inline-flex items-center justify-center sm:justify-start gap-1.5 shrink-0"
+                  className="bg-[#141414] text-white h-9 w-9 sm:w-auto sm:pl-2.5 sm:pr-3 fr-num rounded-lg text-[16px] hover:bg-black transition inline-flex items-center justify-center sm:justify-start gap-1.5 shrink-0"
                 >
                   <PlusIcon />
-                  <span className="hidden sm:inline">New Post</span>
+                  <span className="hidden sm:inline relative -top-px">New Post</span>
                 </Link>
 
                 {/* The menu: group and tag filters, appearance, team, account. */}

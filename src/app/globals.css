@@ -630,3 +630,164 @@ html[data-lang="en"] :is(.fr-team, .fr-counts) { --en: 0px; }
 
 /* No rubber-band at the page's ends (the fixed header stays put, and nothing slides under it) */
 html, body { overscroll-behavior: none; }
+
+/* ---------------------------------------------------------------------------
+   A post's own pages (reading it, posting, editing), in the board's manner: Barlow and Hiragino, white cards on the
+   warm grey page, a band across the top of a card, filled fields and buttons with no outlines.
+   --------------------------------------------------------------------------- */
+:root { --fr-field: #242422; --fr-lift: #4b4b47; --fr-main: #ffffff; --fr-main-ink: #0c0c0c; --fr-hband: #4b4b47; --fr-hband-ink: #ffffff; --fr-bad: #ff8a80; }
+:root[data-theme="light"] { --fr-field: #efeeea; --fr-lift: #ffffff; --fr-main: #0c0c0c; --fr-main-ink: #ffffff; --fr-hband: #cfcdc6; --fr-hband-ink: #1c1b19; --fr-bad: #c62a1c; }
+.fr-page, .fr-page-type { font-family: var(--font-barlow), "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; color: var(--fr-ink); }
+.fr-page { padding: 32px 16px; }
+.fr-page.is-form { max-width: 800px; margin: 0 auto; }
+.fr-page > .fr-h1 { margin-bottom: 24px; }
+.fr-page :is(button, input, select, textarea), .fr-page-type button { font-family: inherit; }
+.fr-page :is(button, a):focus-visible, .fr-page-type button:focus-visible { outline: 2px solid var(--fr-ink); outline-offset: 2px; }
+@media (min-width: 640px) { .fr-page { padding: 32px; } }
+
+.fr-note { padding-top: 48px; text-align: center; font-size: calc(15px + var(--en)); color: var(--fr-mute); }
+.fr-err, .fr-info { border-radius: 10px; padding: 11px 16px; margin-bottom: 16px; font-size: calc(14px + var(--en)); font-weight: 600; line-height: 1.5; background: var(--fr-card); color: var(--fr-bad); }
+.fr-info { margin: 0; color: var(--fr-mute); }
+.fr-bad { font-size: calc(13px + var(--en)); color: var(--fr-bad); margin: 4px 0; }
+
+/* cards and fields */
+.fr-box { border-radius: 10px; background: var(--fr-card); padding: 20px 24px 24px; }
+.fr-f { display: block; }
+.fr-f + .fr-f { margin-top: 20px; }
+.fr-lab { display: block; margin-bottom: 7px; font-size: calc(14px + var(--en)); font-weight: 700; line-height: 18px; }
+.fr-h2 { margin: 28px 0 12px; font-size: 20px; font-weight: 700; line-height: 24px; color: var(--fr-ink); }
+.fr-hint { margin-bottom: 6px; font-size: calc(13px + var(--en)); line-height: 1.5; color: var(--fr-mute); }
+.fr-in {
+  display: block; width: 100%; min-width: 0; height: 44px; padding: 0 14px; border: 0; border-radius: 8px;
+  background: var(--fr-field); color: var(--fr-ink); font-size: 16px; font-weight: 500; line-height: 22px;
+}
+.fr-in::placeholder { color: var(--fr-mute); opacity: 1; font-weight: 400; }
+.fr-in:focus { outline: 2px solid var(--fr-ink); outline-offset: -2px; }
+.fr-in.is-sm { height: 36px; padding: 0 12px; font-size: 15px; }
+.fr-in.is-area { height: auto; min-height: 104px; padding: 11px 14px; line-height: 1.6; resize: vertical; }
+.fr-in.is-lift { background: var(--fr-lift); }
+.fr-in.is-date { flex: 0 1 auto; width: 9.5rem; }
+.fr-in.is-find { flex: 1 1 13rem; width: auto; }
+.fr-in.is-time { width: 56px; padding: 0 8px; text-align: center; }
+.fr-in.is-gt { width: 11rem; }
+.fr-sel { position: relative; display: block; }
+.fr-sel select { appearance: none; -webkit-appearance: none; padding-right: 40px; text-overflow: ellipsis; }
+.fr-sel svg { position: absolute; right: 14px; top: 50%; margin-top: -7px; pointer-events: none; }
+
+/* buttons */
+.fr-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; height: 44px; padding: 0 18px;
+  border-radius: 8px; background: var(--fr-field); color: var(--fr-ink); font-size: calc(15px + var(--en)); font-weight: 700; line-height: 20px;
+  white-space: nowrap; transition: opacity 0.15s;
+}
+.fr-btn:disabled { opacity: 0.4; }
+.fr-btn.is-sm { height: 36px; padding: 0 14px; font-size: calc(14px + var(--en)); }
+.fr-btn.is-lift { background: var(--fr-lift); }
+.fr-btn.is-ground { background: var(--fr-card); }
+.fr-btn.is-main { background: var(--fr-main); color: var(--fr-main-ink); }
+.fr-btn.is-big { height: 48px; padding: 0 24px; font-size: calc(16px + var(--en)); }
+.fr-btn.is-bare { background: none; color: var(--fr-mute); }
+.fr-btn.is-del { width: 100%; margin-top: 32px; background: var(--fr-card); color: var(--fr-bad); }
+@media (hover: hover) { .fr-btn:hover:not(:disabled) { opacity: 0.8; } }
+.fr-acts { display: flex; gap: 8px; margin-top: 24px; }
+.fr-acts .is-main { flex: 1; }
+.fr-link { font-size: calc(13px + var(--en)); font-weight: 600; line-height: 18px; color: var(--fr-mute); }
+.fr-link:disabled { opacity: 0.5; }
+@media (hover: hover) { .fr-link:hover { color: var(--fr-ink); } }
+
+/* chosen tags and events */
+.fr-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fr-picks.is-first { margin: 0 0 8px; }
+.fr-pick { display: inline-flex; align-items: center; max-width: 100%; min-height: 32px; padding-left: 12px; border-radius: 8px; background: var(--fr-field); font-size: calc(14px + var(--en)); font-weight: 500; line-height: 18px; }
+.fr-pick i { flex: none; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; }
+.fr-pick b { font-weight: 700; margin-right: 2px; }
+.fr-pick-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-pick button { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; color: var(--fr-mute); }
+@media (hover: hover) { .fr-pick button:hover { color: var(--fr-ink); } }
+.fr-sugg { position: absolute; left: 0; right: 0; top: 100%; z-index: 40; margin-top: 4px; max-height: 232px; overflow-y: auto; padding: 4px; border-radius: 8px; background: var(--fr-lift); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
+.fr-sugg button { display: block; width: 100%; padding: 8px 10px; border-radius: 6px; text-align: left; font-size: calc(15px + var(--en)); line-height: 20px; color: var(--fr-tag-ink); }
+.fr-sugg button:is(.is-on, :hover) { background: var(--fr-field); }
+
+/* the schedule picker */
+.fr-spanel { margin-top: 8px; padding: 8px; border-radius: 8px; background: var(--fr-field); }
+.fr-sfound { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-left: 6px; font-size: calc(13px + var(--en)); font-weight: 600; color: var(--fr-mute); }
+.fr-snone { padding: 8px; font-size: calc(14px + var(--en)); color: var(--fr-mute); }
+.fr-srow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 12px; border-radius: 8px; background: var(--fr-lift); text-align: left; }
+.fr-srow.is-game { padding-left: 32px; }
+.fr-srow:disabled { opacity: 0.4; }
+.fr-sbox { flex: none; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px; background: var(--fr-field); }
+.fr-srow.is-on .fr-sbox { background: var(--fr-main); color: var(--fr-main-ink); }
+.fr-sday { flex: none; width: 64px; font-size: 16px; font-weight: 700; line-height: 20px; }
+.fr-sday small { font-size: 12px; font-weight: 600; color: var(--fr-mute); }
+.fr-skind { display: block; font-size: calc(12px + var(--en)); font-weight: 700; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-skind span { font-weight: 500; color: var(--fr-mute); }
+.fr-stitle { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(15px + var(--en)); font-weight: 600; line-height: 20px; color: var(--fr-ink); }
+.fr-sother { flex: none; font-size: calc(12px + var(--en)); color: var(--fr-mute); }
+
+/* a card with a band: a block being edited, a set of blocks, the comments */
+.fr-blk { border-radius: 10px; background: var(--fr-card); overflow: hidden; }
+.fr-blk:has(.fr-sugg) { overflow: visible; }
+.fr-blk-h { display: flex; align-items: center; justify-content: space-between; min-height: 36px; padding: 0 4px 0 24px; border-radius: 10px 10px 0 0; background: var(--fr-hband); color: var(--fr-hband-ink); }
+.fr-blk-h > .fr-gn { padding: 9px 0; font-size: calc(14px + var(--en)); line-height: 18px; }
+.fr-blk-b { padding: 16px 24px 20px; }
+.fr-blk-c { display: flex; }
+.fr-blk-c button { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; }
+.fr-blk-c button:disabled { opacity: 0.3; }
+.fr-blk-c button:last-child { margin-left: 4px; }
+@media (hover: hover) { .fr-blk-c button:hover:not(:disabled) { opacity: 0.6; } }
+.fr-cx { background: var(--fr-main); color: var(--fr-main-ink); }
+.fr-mact > div { display: flex; gap: 6px; margin-bottom: 10px; }
+.fr-tlab { flex: none; width: 32px; font-size: calc(13px + var(--en)); font-weight: 600; color: var(--fr-mute); }
+.fr-tlab.is-range { width: auto; }
+.fr-tsep { color: var(--fr-mute); }
+.fr-div { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.fr-div.is-on { margin: 24px 0 12px; }
+.fr-rule { flex: 1; height: 2px; border-radius: 1px; background: var(--fr-panel); }
+.fr-divb { flex: none; height: 28px; padding: 0 12px; border-radius: 8px; font-size: calc(13px + var(--en)); font-weight: 600; line-height: 28px; }
+.fr-adds { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.fr-add, .fr-top-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; font-weight: 600; transition: opacity 0.15s; }
+.fr-add { height: 40px; padding: 0 14px; font-size: calc(15px + var(--en)); }
+.fr-top-btn { height: 32px; padding: 0 12px; font-size: calc(14px + var(--en)); }
+
+/* reading a post */
+.fr-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.fr-head { --pl: 24px; margin-bottom: 24px; border-radius: 10px; background: var(--fr-card); color: var(--fr-ink); overflow: hidden; }
+.fr-head .fr-band { display: block; }
+.fr-head-m { --hue-ink-mix: 100%; padding: 18px 24px 18px; }
+.fr-head h1 { font-size: 26px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.fr-head h1 + span { margin-top: 8px; }
+.fr-tagp { font-size: calc(14px + var(--en)); line-height: 18px; }
+.fr-text { margin-bottom: 8px; max-width: 48em; font-size: calc(16px + var(--en)); line-height: 1.75; color: var(--fr-ink); overflow-wrap: anywhere; }
+.fr-text.is-tr { font-size: calc(15px + var(--en)); white-space: pre-line; color: var(--fr-mute); }
+.fr-cbtn { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 8px; font-size: calc(14px + var(--en)); font-weight: 700; color: var(--fr-mute); }
+.fr-cbtn.is-on { color: var(--fr-ink); }
+.fr-thread { margin-top: 8px; padding: 16px; }
+.fr-blk .fr-thread { background: var(--fr-field); }
+.fr-blk .fr-thread .fr-in { background: var(--fr-lift); }
+.fr-cbox { margin-top: 32px; }
+.fr-av { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fr-panel); font-size: 14px; font-weight: 700; }
+.fr-av.is-sm { width: 24px; height: 24px; font-size: 12px; }
+.fr-cn { font-size: calc(15px + var(--en)); font-weight: 700; }
+.fr-ct { font-size: calc(13px + var(--en)); color: var(--fr-mute); }
+.fr-cm { margin-top: 2px; font-size: calc(15px + var(--en)); line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.fr-cm.is-tr { color: var(--fr-mute); }
+.fr-none { padding: 12px 0 16px; text-align: center; font-size: calc(14px + var(--en)); color: var(--fr-mute); }
+
+/* pop-ups over them */
+.fr-pop { border-radius: 10px; background: var(--fr-card); }
+.fr-mcard { border-radius: 8px; background: var(--fr-field); }
+
+@media (max-width: 639px) {
+  .fr-in.is-date { flex: 1 1 100%; }
+  .fr-box { padding: 16px 16px 20px; }
+  .fr-blk-h { padding-left: 16px; }
+  .fr-blk-b { padding: 14px 16px 16px; }
+  .fr-head { --pl: 16px; }
+  .fr-head-m { padding: 14px 16px; }
+  .fr-head h1 { font-size: 22px; }
+}
+
+/* (measured: Barlow's letters sit about 0.6px low in a box that centres Hiragino) */
+.fr-lat { position: relative; top: -0.6px; }
+html[data-lang="en"] :is(.fr-page, .fr-page-type) :is(.fr-btn, .fr-add, .fr-top-btn, .fr-divb) { padding-bottom: 1.2px; }
+html[data-lang="en"] .fr-add .fr-lat { top: 0; }

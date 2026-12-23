@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useComments } from "./CommentsContext";
 import CommentSection from "./CommentSection";
 import TagList from "./TagList";
+import { useTx } from "./LangContext";
 
 function CommentIcon() {
   return (
@@ -43,6 +44,7 @@ export default function BlockComments({
   tagColors?: Map<string, string | null>;
   enabledByDefault?: boolean;
 }) {
+  const tx = useTx();
   const { countFor, session } = useComments();
   const [open, setOpen] = useState(false);
   const count = countFor(blockRef);
@@ -68,13 +70,9 @@ export default function BlockComments({
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            aria-label={count > 0 ? `${count} comments` : "Add a comment"}
-            title={count > 0 ? `${count} comment${count === 1 ? "" : "s"}` : "Add a comment"}
-            className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs transition ${
-              open || count > 0
-                ? "text-neutral-300 hover:text-neutral-100"
-                : "text-neutral-600 hover:text-neutral-300"
-            }`}
+            aria-label={count > 0 ? tx(`コメント ${count}件`, `${count} comments`) : tx("コメントする", "Add a comment")}
+            title={count > 0 ? tx(`コメント ${count}件`, `${count} comment${count === 1 ? "" : "s"}`) : tx("コメントする", "Add a comment")}
+            className={`fr-cbtn${open || count > 0 ? " is-on" : ""}`}
           >
             <CommentIcon />
             {count > 0 && <span className="tabular-nums">{count}</span>}
@@ -83,12 +81,12 @@ export default function BlockComments({
       </div>
 
       {open && (
-        <div className="mt-2 pl-1 border-l-2 border-neutral-800">
-          <div className="pl-3">
+        <div className="fr-box fr-thread">
+          <div>
             <CommentSection
               blockRef={blockRef}
-              emptyText="No comments on this item yet."
-              placeholder="Comment on this item..."
+              emptyText={tx("この項目へのコメントはまだありません", "No comments on this item yet.")}
+              placeholder={tx("この項目にコメント", "Comment on this item…")}
               autoFocusComposer
             />
           </div>

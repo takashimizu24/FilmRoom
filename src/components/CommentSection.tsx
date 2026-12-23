@@ -2,16 +2,23 @@
 
 import { useState } from "react";
 import { useComments, type Message } from "./CommentsContext";
+import { useTx } from "./LangContext";
 import { linkify } from "@/lib/linkify";
 import { useIme } from "@/lib/ime";
+
+/** 2026.12.23 14:05, as dates read everywhere else */
+const stamp = (iso: string) => {
+  const d = new Date(iso), p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
 
 // A threaded comment list + composer scoped to one target: a specific block
 // (`blockRef` = index) or the whole post (`blockRef` = null). Replies are kept
 // two levels deep, YouTube-style, with a View/Hide toggle.
 export default function CommentSection({
   blockRef,
-  placeholder = "Write a comment...",
-  emptyText = "No comments yet.",
+  placeholder,
+  emptyText,
   autoFocusComposer = false,
 }: {
   blockRef: number | null;
@@ -19,6 +26,7 @@ export default function CommentSection({
   emptyText?: string;
   autoFocusComposer?: boolean;
 }) {
+  const tx = useTx();
   const {
     session,
     postAuthorId,
@@ -76,8 +84,8 @@ export default function CommentSection({
     const replyCount = msg.parentId ? 0 : repliesFor(msg.id).length;
     const message =
       replyCount > 0
-        ? `Delete this comment and its ${replyCount} ${replyCount === 1 ? "reply" : "replies"}?`
-        : "Delete this comment?";
+        ? tx(`このコメントと返信${replyCount}件を削除しますか？`, `Delete this comment and its ${replyCount} ${replyCount === 1 ? "reply" : "replies"}?`)
+        : tx("このコメントを削除しますか？", "Delete this comment?");
     if (!window.confirm(message)) return;
     await deleteMessage(msg.id);
   }
@@ -94,48 +102,48 @@ export default function CommentSection({
     return (
       <div className="flex gap-3">
         <div
-          className={`${isReply ? "w-6 h-6 text-xs" : "w-8 h-8 text-sm"} rounded-full bg-neutral-700 flex items-center justify-center text-neutral-300 font-bold shrink-0`}
+          className={`fr-av${isReply ? " is-sm" : ""}`}
         >
           {msg.user.name[0]}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="text-sm font-medium text-neutral-200">{msg.user.name}</span>
-            <span className="text-xs text-neutral-600">
-              {new Date(msg.createdAt).toLocaleString("en-US")}
+            <span className="fr-cn">{msg.user.name}</span>
+            <span className="fr-ct">
+              {stamp(msg.createdAt)}
             </span>
           </div>
-          <p className="text-neutral-300 text-sm mt-0.5 break-words whitespace-pre-line">
+          <p className="fr-cm">
             {linkify(msg.content)}
           </p>
           {translations[msg.id] && (
-            <p className="text-neutral-500 text-sm mt-1 break-words italic whitespace-pre-line">
+            <p className="fr-cm is-tr">
               {linkify(translations[msg.id])}
             </p>
           )}
           {translateError === msg.id && (
-            <p className="text-red-400 text-xs mt-1">Translation failed. Try again.</p>
+            <p className="fr-bad">{tx("翻訳できませんでした。もう一度お試しください。", "Translation failed. Try again.")}</p>
           )}
           <div className="flex items-center gap-3 mt-1">
             <button
               type="button"
               onClick={() => handleTranslate(msg)}
               disabled={translating === msg.id}
-              className="text-xs text-neutral-500 hover:text-neutral-300 transition disabled:opacity-50"
+              className="fr-link"
             >
               {translating === msg.id
-                ? "Translating..."
+                ? tx("翻訳中…", "Translating…")
                 : translations[msg.id]
-                  ? "Hide translation"
-                  : "Translate"}
+                  ? tx("翻訳を閉じる", "Hide translation")
+                  : tx("翻訳", "Translate")}
             </button>
             {session && (
               <button
                 type="button"
                 onClick={() => startReply(threadId, isReply ? msg.user.name : undefined)}
-                className="text-xs text-neutral-500 hover:text-neutral-300 transition"
+                className="fr-link"
               >
-                Reply
+                {tx("返信", "Reply")}
               </button>
             )}
             {session?.user?.id &&
@@ -143,9 +151,9 @@ export default function CommentSection({
                 <button
                   type="button"
                   onClick={() => handleDelete(msg)}
-                  className="text-xs text-neutral-600 hover:text-red-400 transition"
+                  className="fr-link"
                 >
-                  Delete
+                  {tx("削除", "Delete")}
                 </button>
               )}
           </div>
@@ -157,7 +165,7 @@ export default function CommentSection({
   return (
     <div className="space-y-5">
       {topLevel.length === 0 ? (
-        <p className="text-center text-neutral-600 text-sm py-4">{emptyText}</p>
+        <p className="fr-none">{emptyText ?? tx("コメントはまだありません", "No comments yet.")}</p>
       ) : (
         topLevel.map((top) => {
           const replies = repliesFor(top.id);
@@ -171,10 +179,11 @@ export default function CommentSection({
                   <button
                     type="button"
                     onClick={() => setOpenThreads((p) => ({ ...p, [top.id]: !p[top.id] }))}
-                    className="text-xs text-neutral-400 hover:text-neutral-200 transition mb-2"
+                    className="fr-link mb-2"
                   >
-                    {open ? "Hide" : "View"} {replies.length}{" "}
-                    {replies.length === 1 ? "reply" : "replies"}
+                    {open
+                      ? tx("返信を閉じる", "Hide replies")
+                      : tx(`返信${replies.length}件を見る`, `View ${replies.length} ${replies.length === 1 ? "reply" : "replies"}`)}
                   </button>
                   {open && (
                     <div className="space-y-3">
@@ -203,16 +212,16 @@ export default function CommentSection({
                         handleReply(top.id);
                       }
                     }}
-                    placeholder="Write a reply..."
-                    className="flex-1 min-w-0 px-3 py-1.5 border border-neutral-700 rounded-lg text-sm text-neutral-100 bg-neutral-800 placeholder-neutral-500 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
+                    placeholder={tx("返信を書く", "Write a reply…")}
+                    className="fr-in is-sm flex-1 min-w-0"
                   />
                   <button
                     type="button"
                     onClick={() => handleReply(top.id)}
                     disabled={sending || !replyInput.trim()}
-                    className="shrink-0 bg-cta text-cta-ink px-3 py-1.5 rounded-lg text-sm hover:bg-cta-hover disabled:opacity-50 transition"
+                    className="fr-btn is-main is-sm"
                   >
-                    Reply
+                    {tx("返信", "Reply")}
                   </button>
                   <button
                     type="button"
@@ -220,9 +229,9 @@ export default function CommentSection({
                       setReplyingTo(null);
                       setReplyInput("");
                     }}
-                    className="shrink-0 text-xs text-neutral-500 hover:text-neutral-300 px-1"
+                    className="fr-link shrink-0"
                   >
-                    Cancel
+                    {tx("キャンセル", "Cancel")}
                   </button>
                 </div>
               )}
@@ -244,15 +253,15 @@ export default function CommentSection({
             onKeyDown={(e) => {
               if (e.key === "Enter" && composing(e)) e.preventDefault();
             }}
-            placeholder={placeholder}
-            className="flex-1 min-w-0 px-3 py-2 border border-neutral-700 rounded-lg text-sm text-neutral-100 bg-neutral-800 placeholder-neutral-500 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
+            placeholder={placeholder ?? tx("コメントを書く", "Write a comment…")}
+            className="fr-in is-sm flex-1 min-w-0"
           />
           <button
             type="submit"
             disabled={sending || !input.trim()}
-            className="shrink-0 bg-cta text-cta-ink px-4 py-2 rounded-lg text-sm hover:bg-cta-hover disabled:opacity-50 transition"
+            className="fr-btn is-main is-sm"
           >
-            Send
+            {tx("送信", "Send")}
           </button>
         </form>
       )}

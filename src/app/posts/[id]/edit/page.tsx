@@ -5,9 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import BlockEditor from "@/components/BlockEditor";
-import TagAutocomplete from "@/components/TagAutocomplete";
-import SchedulePicker, { useSchedule } from "@/components/SchedulePicker";
+import PostFields from "@/components/PostFields";
+import { useSchedule } from "@/components/SchedulePicker";
 import UnsavedChangesGuard from "@/components/UnsavedChangesGuard";
 import type { MediaItem } from "@/components/MediaPicker";
 import type { Block } from "@/lib/types";
@@ -108,7 +107,7 @@ export default function EditPostPage() {
     });
 
     if (nonEmptyBlocks.length === 0) {
-      setError("Please add some content");
+      setError(tx("内容を入力してください", "Please add some content"));
       return false;
     }
 
@@ -122,7 +121,7 @@ export default function EditPostPage() {
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data.error || "Failed to save changes");
+      setError(data.error || tx("保存できませんでした", "Failed to save changes"));
       return false;
     }
 
@@ -146,7 +145,7 @@ export default function EditPostPage() {
   }
 
   async function handleDelete() {
-    if (!confirm("Delete this post? This cannot be undone.")) return;
+    if (!confirm(tx("この投稿を削除しますか？元には戻せません。", "Delete this post? This cannot be undone."))) return;
     setDeleting(true);
     // the schedule's links to this post go with it (best effort: a stale link only leads to a missing post)
     await sched.unlinkAll();
@@ -155,39 +154,39 @@ export default function EditPostPage() {
       router.push("/timeline");
     } else {
       setDeleting(false);
-      alert("Failed to delete the post. Please try again.");
+      alert(tx("削除できませんでした。もう一度お試しください。", "Failed to delete the post. Please try again."));
     }
   }
 
   if (status === "loading" || loading) {
-    return <div className="max-w-3xl mx-auto px-4 py-12 text-center text-neutral-500">Loading...</div>;
+    return <div className="fr-page fr-note">{tx("読み込み中…", "Loading…")}</div>;
   }
 
   if (!session) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-12 text-center text-neutral-500">
-        Please log in to edit
+      <div className="fr-page fr-note">
+        {tx("編集するにはログインしてください", "Please log in to edit")}
       </div>
     );
   }
 
   if (!canManage) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-12 text-center text-neutral-500">
-        <p className="mb-2">{tx("この投稿を編集できるのは、投稿者とチーム管理者のみです。", "Only the author and team admins can edit this post.")}</p>
-        <Link href={`/posts/${id}`} className="text-neutral-400 hover:text-neutral-200 text-sm transition">
-          Back to post
+      <div className="fr-page fr-note">
+        <p className="mb-4">{tx("この投稿を編集できるのは、投稿者とチーム管理者のみです。", "Only the author and team admins can edit this post.")}</p>
+        <Link href={`/posts/${id}`} className="fr-edit fr-top-btn">
+          {tx("投稿に戻る", "Back to post")}
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <div className="fr-page is-form">
       <UnsavedChangesGuard dirty={dirty} onSave={savePost} />
-      <h1 className="text-2xl font-bold text-neutral-100 mb-6">Edit Post</h1>
+      <h1 className="fr-h1 text-neutral-100">Edit Post</h1>
       {error && (
-        <div className="bg-red-900/30 text-red-400 p-3 rounded-lg mb-4 text-sm">{error}</div>
+        <div className="fr-err" role="alert">{error}</div>
       )}
       <form
         onSubmit={handleSubmit}
@@ -201,113 +200,32 @@ export default function EditPostPage() {
             e.preventDefault();
           }
         }}
-        className="space-y-5"
       >
-        <div>
-          <label className="block text-sm font-medium text-neutral-400 mb-1">Title</label>
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-            className="w-full px-4 py-2 border border-neutral-700 rounded-lg text-neutral-100 bg-neutral-800 placeholder-neutral-500 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
-          />
-        </div>
-
-        {groups.length > 0 && (
-          <div>
-            <label className="block text-sm font-medium text-neutral-400 mb-1">Group</label>
-            <select
-              value={groupId}
-              onChange={(e) => setGroupId(e.target.value)}
-              className="w-full px-4 py-2 border border-neutral-700 rounded-lg text-neutral-100 bg-neutral-800 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
-            >
-              <option value="">No group</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        <SchedulePicker s={sched} />
-
-        <div>
-          <label className="block text-sm font-medium text-neutral-400 mb-1">Tags</label>
-          <div className="mb-2">
-            <TagAutocomplete
-              onAdd={(name) => {
-                if (!tags.includes(name)) setTags([...tags, name]);
-              }}
-              suggestions={tagSuggestions}
-              existing={tags}
-              placeholder="e.g. offense, Q3"
-            />
-          </div>
-          {tags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="flex items-center gap-1.5 px-3 py-1 bg-neutral-800 rounded-full text-xs text-neutral-300"
-                >
-                  #{tag}
-                  <button
-                    type="button"
-                    onClick={() => setTags(tags.filter((t) => t !== tag))}
-                    className="text-neutral-500 hover:text-neutral-300"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-neutral-400 mb-2">Content</label>
-          <div className="pl-10">
-            <BlockEditor
-              blocks={blocks}
-              onChange={setBlocks}
-              tagSuggestions={tagSuggestions}
-              mediaLibrary={mediaLibrary}
-            />
-          </div>
-        </div>
-
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex-1 bg-cta text-cta-ink py-3 rounded-lg hover:bg-cta-hover disabled:opacity-50 transition font-medium"
-          >
-            {submitting ? "Saving..." : "Save Changes"}
+        <PostFields
+          title={title}
+          setTitle={setTitle}
+          groups={groups}
+          groupId={groupId}
+          setGroupId={setGroupId}
+          sched={sched}
+          tags={tags}
+          setTags={setTags}
+          tagSuggestions={tagSuggestions}
+          blocks={blocks}
+          setBlocks={setBlocks}
+          mediaLibrary={mediaLibrary}
+        />
+        <div className="fr-acts">
+          <button type="submit" disabled={submitting} className="fr-btn is-main is-big">
+            {submitting ? tx("保存中…", "Saving…") : tx("保存する", "Save changes")}
           </button>
-          <Link
-            href={`/posts/${id}`}
-            data-allow-unsaved
-            className="px-6 py-3 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-neutral-300 transition text-center"
-          >
-            Cancel
+          <Link href={`/posts/${id}`} data-allow-unsaved className="fr-btn is-ground is-big">
+            {tx("キャンセル", "Cancel")}
           </Link>
         </div>
-
-        {canManage && (
-          <div className="pt-4 border-t border-neutral-800">
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={deleting}
-              className="w-full px-4 py-2.5 bg-neutral-900 hover:bg-red-900 border border-neutral-800 hover:border-red-800 rounded-lg text-sm text-neutral-500 hover:text-red-200 transition disabled:opacity-50"
-            >
-              {deleting ? "Deleting..." : "Delete this post"}
-            </button>
-          </div>
-        )}
+        <button type="button" onClick={handleDelete} disabled={deleting} className="fr-btn is-del">
+          {deleting ? tx("削除中…", "Deleting…") : tx("この投稿を削除", "Delete this post")}
+        </button>
       </form>
     </div>
   );

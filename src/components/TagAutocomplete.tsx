@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useIme } from "@/lib/ime";
+import { useTx } from "@/components/LangContext";
 
 type Suggestion = { name: string; color?: string | null };
 
@@ -14,7 +15,7 @@ export default function TagAutocomplete({
   existing,
   placeholder,
   size = "md",
-  buttonLabel = "Add",
+  buttonLabel,
 }: {
   onAdd: (name: string) => void;
   suggestions: Suggestion[];
@@ -23,6 +24,7 @@ export default function TagAutocomplete({
   size?: "md" | "sm";
   buttonLabel?: string;
 }) {
+  const tx = useTx();
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -75,14 +77,8 @@ export default function TagAutocomplete({
     }
   }
 
-  const inputCls =
-    size === "sm"
-      ? "flex-1 px-3 py-1.5 border border-neutral-700 rounded-lg text-xs text-neutral-100 bg-neutral-800 placeholder-neutral-500 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
-      : "flex-1 px-4 py-2 border border-neutral-700 rounded-lg text-neutral-100 bg-neutral-800 placeholder-neutral-500 focus:ring-2 focus:ring-neutral-500 focus:border-transparent";
-  const btnCls =
-    size === "sm"
-      ? "px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-xs text-neutral-300 transition border border-neutral-700"
-      : "px-4 py-2 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-sm text-neutral-300 transition";
+  const inputCls = `fr-in${size === "sm" ? " is-sm" : ""}`;
+  const btnCls = `fr-btn${size === "sm" ? " is-sm" : ""}`;
 
   return (
     <div ref={containerRef} className="relative">
@@ -102,11 +98,11 @@ export default function TagAutocomplete({
           className={inputCls}
         />
         <button type="button" onClick={() => add(text)} className={btnCls}>
-          {buttonLabel}
+          {buttonLabel ?? tx("追加", "Add")}
         </button>
       </div>
       {open && filtered.length > 0 && (
-        <ul className="absolute left-0 right-0 top-full mt-1 z-50 max-h-56 overflow-y-auto bg-neutral-900 border border-neutral-700 rounded-lg shadow-xl py-1 text-sm">
+        <ul className="fr-sugg">
           {filtered.map((s, i) => (
             <li key={s.name}>
               <button
@@ -114,8 +110,8 @@ export default function TagAutocomplete({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => add(s.name)}
                 onMouseEnter={() => setActive(i)}
-                className={`w-full text-left px-3 py-1.5 transition ${i === active ? "bg-neutral-800" : "hover:bg-neutral-800"}`}
-                style={{ color: s.color || "#d4d4d4" }}
+                className={i === active ? "is-on" : ""}
+                style={s.color ? { color: s.color } : undefined}
               >
                 #{s.name}
               </button>

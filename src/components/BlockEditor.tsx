@@ -4,30 +4,32 @@ import { useTx } from "@/components/LangContext";
 import { useState, useRef } from "react";
 import type { Block } from "@/lib/types";
 import TagAutocomplete from "./TagAutocomplete";
+import { CrossIcon, TagChip } from "./PostFields";
 import MediaPicker, { type MediaItem } from "./MediaPicker";
 
 type TagSuggestion = { name: string; color?: string | null };
 
 function TimeInput({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  const tx = useTx();
   const hours = Math.floor(value / 3600);
   const min = Math.floor((value % 3600) / 60);
   const sec = value % 60;
   const set = (h: number, m: number, s: number) => onChange(Math.max(0, h * 3600 + m * 60 + s));
   const fieldClass =
-    "w-16 px-2 py-1 border border-neutral-700 rounded text-sm text-neutral-100 bg-neutral-800";
+    "fr-in is-sm is-time";
   return (
     <div className="flex items-center gap-1">
-      <span className="text-xs text-neutral-500 w-10 shrink-0">{label}</span>
+      <span className="fr-tlab">{label}</span>
       <input
         type="number"
         min={0}
         value={hours}
         onChange={(e) => set(Number(e.target.value) || 0, min, sec)}
         className={fieldClass}
-        placeholder="hr"
-        aria-label={`${label} hours`}
+        placeholder={tx("時", "hr")}
+        aria-label={tx(`${label}（時）`, `${label} hours`)}
       />
-      <span className="text-xs text-neutral-600">:</span>
+      <span className="fr-tsep">:</span>
       <input
         type="number"
         min={0}
@@ -35,10 +37,10 @@ function TimeInput({ label, value, onChange }: { label: string; value: number; o
         value={min}
         onChange={(e) => set(hours, Number(e.target.value) || 0, sec)}
         className={fieldClass}
-        placeholder="min"
-        aria-label={`${label} minutes`}
+        placeholder={tx("分", "min")}
+        aria-label={tx(`${label}（分）`, `${label} minutes`)}
       />
-      <span className="text-xs text-neutral-600">:</span>
+      <span className="fr-tsep">:</span>
       <input
         type="number"
         min={0}
@@ -46,8 +48,8 @@ function TimeInput({ label, value, onChange }: { label: string; value: number; o
         value={sec}
         onChange={(e) => set(hours, min, Number(e.target.value) || 0)}
         className={fieldClass}
-        placeholder="sec"
-        aria-label={`${label} seconds`}
+        placeholder={tx("秒", "sec")}
+        aria-label={tx(`${label}（秒）`, `${label} seconds`)}
       />
     </div>
   );
@@ -62,6 +64,7 @@ function MediaTags({
   onChange: (tags: string[]) => void;
   suggestions: TagSuggestion[];
 }) {
+  const tx = useTx();
   return (
     <div className="mt-2">
       <TagAutocomplete
@@ -70,26 +73,13 @@ function MediaTags({
         }}
         suggestions={suggestions}
         existing={tags}
-        placeholder="Add a tag..."
+        placeholder={tx("この素材のタグ", "Tag this item")}
         size="sm"
-        buttonLabel="Add Tag"
       />
       {tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mt-2">
+        <div className="fr-picks">
           {tags.map((tag) => (
-            <span
-              key={tag}
-              className="flex items-center gap-1 px-2 py-0.5 bg-neutral-800 rounded-full text-xs text-neutral-300"
-            >
-              #{tag}
-              <button
-                type="button"
-                onClick={() => onChange(tags.filter((t) => t !== tag))}
-                className="text-neutral-500 hover:text-neutral-300"
-              >
-                ×
-              </button>
-            </span>
+            <TagChip key={tag} name={tag} onRemove={() => onChange(tags.filter((t) => t !== tag))} />
           ))}
         </div>
       )}
@@ -109,16 +99,19 @@ function formatTime(seconds: number) {
 
 // Internal label for the media, hidden in the post but shown in the Reuse picker.
 function CaptionInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const tx = useTx();
   return (
     <input
       type="text"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      placeholder="Caption (only shown when reusing)"
-      className="w-full mt-2 px-3 py-1.5 border border-neutral-700 rounded-lg text-xs text-neutral-100 bg-neutral-800 placeholder-neutral-500 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
+      placeholder={tx("メモ（再利用で選ぶときだけ表示）", "Caption (only shown when reusing)")}
+      className="fr-in is-sm mt-2"
     />
   );
 }
+
+const BLOCK_NAME: Record<Block["type"], string> = { text: "Text", image: "Image", video: "Video", youtube: "YouTube", carousel: "Carousel" };
 
 export default function BlockEditor({
   blocks,
@@ -322,7 +315,7 @@ export default function BlockEditor({
     const uploaded: { type: "video" | "image"; url: string }[] = [];
     for (let i = 0; i < files.length; i++) {
       setUploading(insertAt);
-      setUploadProgress(files.length > 1 ? `Uploading ${i + 1} of ${files.length}…` : null);
+      setUploadProgress(files.length > 1 ? tx(`アップロード中 ${i + 1} / ${files.length}`, `Uploading ${i + 1} of ${files.length}…`) : null);
       const url = await uploadFile(files[i]);
       if (url) uploaded.push({ type, url });
     }
@@ -418,7 +411,7 @@ export default function BlockEditor({
 
     setUploading(index);
     for (let k = 0; k < files.length; k++) {
-      setUploadProgress(files.length > 1 ? `Uploading ${k + 1} of ${files.length}…` : null);
+      setUploadProgress(files.length > 1 ? tx(`アップロード中 ${k + 1} / ${files.length}`, `Uploading ${k + 1} of ${files.length}…`) : null);
       const url = await uploadFile(files[k]);
       if (url) {
         // Typed from the file itself. Taking the type from the set's first item
@@ -511,14 +504,14 @@ export default function BlockEditor({
             the title field. */}
         {i > 0 && (
           block.groupStart ? (
-            <div className="flex items-center gap-2 mt-6 mb-2">
-              <span className="h-px flex-1 bg-sky-400/30" />
+            <div className="fr-div is-on">
+              <span className="fr-rule" />
               <input
                 type="text"
                 value={block.groupTitle ?? ""}
                 onChange={(e) => updateBlock(i, { ...block, groupTitle: e.target.value })}
                 placeholder={tx("グループ名（任意）", "Group name (optional)")}
-                className="w-40 sm:w-56 px-2 py-1 bg-neutral-800 border border-neutral-700 rounded-lg text-xs text-neutral-100 placeholder-neutral-600 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
+                className="fr-in is-sm is-lift is-gt"
               />
               <button
                 type="button"
@@ -528,118 +521,97 @@ export default function BlockEditor({
                   delete next.groupTitle;
                   updateBlock(i, next);
                 }}
-                className="text-[11px] text-neutral-500 hover:text-neutral-300 transition shrink-0"
+                className="fr-edit fr-divb"
               >
                 {tx("区切りを解除", "Remove divider")}
               </button>
-              <span className="h-px flex-1 bg-sky-400/30" />
+              <span className="fr-rule" />
             </div>
           ) : (
-            <div className="flex items-center gap-2 my-2 opacity-0 focus-within:opacity-100 hover:opacity-100 transition">
-              <span className="h-px flex-1 bg-lift-2" />
+            <div className="fr-div opacity-0 focus-within:opacity-100 hover:opacity-100 transition">
+              <span className="fr-rule" />
               <button
                 type="button"
                 onClick={() => updateBlock(i, { ...block, groupStart: true })}
-                className="text-[11px] text-neutral-500 hover:text-neutral-200 border border-line hover:border-line-strong rounded-full px-2.5 py-0.5 transition shrink-0"
+                className="fr-edit fr-divb"
               >
                 {tx("ここで区切る", "Divide here")}
               </button>
-              <span className="h-px flex-1 bg-lift-2" />
+              <span className="fr-rule" />
             </div>
           )
         )}
         {i === 0 && block.groupTitle !== undefined && (
-          <div className="flex items-center gap-2 mb-2">
+          <div className="fr-div">
             <input
               type="text"
               value={block.groupTitle ?? ""}
               onChange={(e) => updateBlock(i, { ...block, groupTitle: e.target.value })}
               placeholder={tx("グループ名（任意）", "Group name (optional)")}
-              className="w-40 sm:w-56 px-2 py-1 bg-neutral-800 border border-neutral-700 rounded-lg text-xs text-neutral-100 placeholder-neutral-600 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
+              className="fr-in is-sm is-lift is-gt"
             />
           </div>
         )}
-        <div className="group relative bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-          {/* Block controls */}
-          <div className="absolute -left-10 top-1/2 -translate-y-1/2 flex flex-col gap-1">
-            <button
-              type="button"
-              onClick={() => moveBlockToTop(i)}
-              disabled={i === 0}
-              className="w-7 h-7 bg-neutral-800 hover:bg-neutral-700 rounded flex items-center justify-center text-neutral-400 hover:text-neutral-200 transition disabled:opacity-30 disabled:hover:bg-neutral-800"
-              title="Move to top"
-              aria-label="Move to top"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+        <div className="fr-blk">
+          {/* The band: what the block is, and its controls */}
+          <div className="fr-blk-h">
+            <span className="fr-gn fr-lat">{BLOCK_NAME[block.type]}</span>
+            <span className="fr-blk-c">
+              <button type="button" onClick={() => moveBlockToTop(i)} disabled={i === 0} title={tx("一番上へ", "Move to top")} aria-label={tx("一番上へ", "Move to top")}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 4h14" />
                 <path d="m7 13 5-5 5 5" />
                 <path d="m7 19 5-5 5 5" />
               </svg>
-            </button>
-            <button
-              type="button"
-              onClick={() => moveBlock(i, -1)}
-              disabled={i === 0}
-              className="w-7 h-7 bg-neutral-800 hover:bg-neutral-700 rounded flex items-center justify-center text-neutral-400 hover:text-neutral-200 transition disabled:opacity-30 disabled:hover:bg-neutral-800"
-              title="Move up"
-              aria-label="Move up"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+              </button>
+              <button type="button" onClick={() => moveBlock(i, -1)} disabled={i === 0} title={tx("上へ", "Move up")} aria-label={tx("上へ", "Move up")}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
                 <path d="m6 15 6-6 6 6" />
               </svg>
-            </button>
-            <button
-              type="button"
-              onClick={() => moveBlock(i, 1)}
-              disabled={i === blocks.length - 1}
-              className="w-7 h-7 bg-neutral-800 hover:bg-neutral-700 rounded flex items-center justify-center text-neutral-400 hover:text-neutral-200 transition disabled:opacity-30 disabled:hover:bg-neutral-800"
-              title="Move down"
-              aria-label="Move down"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+              </button>
+              <button type="button" onClick={() => moveBlock(i, 1)} disabled={i === blocks.length - 1} title={tx("下へ", "Move down")} aria-label={tx("下へ", "Move down")}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
                 <path d="m6 9 6 6 6-6" />
               </svg>
-            </button>
+              </button>
+              <button type="button" onClick={() => removeBlock(i)} title={tx("削除", "Delete")} aria-label={tx("削除", "Delete")}>
+                <CrossIcon size={11} />
+              </button>
+            </span>
           </div>
-          <button
-            type="button"
-            onClick={() => removeBlock(i)}
-            className="absolute -right-2 -top-2 w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center bg-neutral-600 text-neutral-100 rounded-full text-sm shadow-md transition hover:bg-neutral-500"
-            title="Delete"
-          >×</button>
+          <div className="fr-blk-b">
 
           {/* Block content */}
           {block.type === "text" && (
             <textarea
               value={block.content}
               onChange={(e) => updateBlock(i, { ...block, content: e.target.value })}
-              placeholder="Enter text..."
+              placeholder={tx("文章を入力", "Enter text…")}
               rows={3}
-              className="w-full px-3 py-2 border border-neutral-700 rounded-lg text-sm text-neutral-100 bg-neutral-800 placeholder-neutral-500 focus:ring-2 focus:ring-neutral-500 focus:border-transparent resize-y"
+              className="fr-in is-area"
             />
           )}
 
           {block.type === "image" && (
             <div>
-              <div className="text-xs text-neutral-500 mb-1 flex items-center justify-between">
-                <span>Image</span>
-                <div className="flex items-center gap-3">
+              <div className="fr-mact">
+                <div>
                   <button
                     type="button"
                     onClick={() => handleAddMediaClick(i)}
                     disabled={uploading === i}
-                    title="Add more to make a carousel"
-                    className="text-neutral-400 hover:text-neutral-200 transition disabled:opacity-50"
+                    title={tx("続けて見せる画像・動画を足す", "Add more to make a carousel")}
+                    className="fr-btn is-sm"
                   >
-                    {uploading === i ? "Uploading…" : "+ Add"}
+                    {uploading === i ? tx("アップロード中…", "Uploading…") : tx("追加", "Add")}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleReplaceClick(i)}
                     disabled={uploading === i}
-                    className="text-neutral-400 hover:text-neutral-200 transition disabled:opacity-50"
+                    className="fr-btn is-sm"
                   >
-                    {uploading === i ? "Replacing…" : "Replace"}
+                    {uploading === i ? tx("差し替え中…", "Replacing…") : tx("差し替え", "Replace")}
                   </button>
                 </div>
               </div>
@@ -658,25 +630,24 @@ export default function BlockEditor({
 
           {block.type === "video" && (
             <div>
-              <div className="text-xs text-neutral-500 mb-1 flex items-center justify-between">
-                <span>Video</span>
-                <div className="flex items-center gap-3">
+              <div className="fr-mact">
+                <div>
                   <button
                     type="button"
                     onClick={() => handleAddMediaClick(i)}
                     disabled={uploading === i}
-                    title="Add more to make a carousel"
-                    className="text-neutral-400 hover:text-neutral-200 transition disabled:opacity-50"
+                    title={tx("続けて見せる画像・動画を足す", "Add more to make a carousel")}
+                    className="fr-btn is-sm"
                   >
-                    {uploading === i ? "Uploading…" : "+ Add"}
+                    {uploading === i ? tx("アップロード中…", "Uploading…") : tx("追加", "Add")}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleReplaceClick(i)}
                     disabled={uploading === i}
-                    className="text-neutral-400 hover:text-neutral-200 transition disabled:opacity-50"
+                    className="fr-btn is-sm"
                   >
-                    {uploading === i ? "Replacing…" : "Replace"}
+                    {uploading === i ? tx("差し替え中…", "Replacing…") : tx("差し替え", "Replace")}
                   </button>
                 </div>
               </div>
@@ -695,28 +666,27 @@ export default function BlockEditor({
 
           {block.type === "youtube" && (
             <div className="space-y-2">
-              <div className="text-xs text-neutral-500">YouTube</div>
               <input
                 type="url"
                 value={block.url}
                 onChange={(e) => updateBlock(i, { ...block, url: e.target.value })}
                 placeholder="https://www.youtube.com/watch?v=..."
-                className="w-full px-3 py-2 border border-neutral-700 rounded-lg text-sm text-neutral-100 bg-neutral-800 placeholder-neutral-500 focus:ring-2 focus:ring-neutral-500 focus:border-transparent"
+                className="fr-in"
               />
               <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-x-4">
                 <TimeInput
-                  label="Start"
+                  label={tx("開始", "Start")}
                   value={block.startTime}
                   onChange={(v) => updateBlock(i, { ...block, startTime: v })}
                 />
                 <TimeInput
-                  label="End"
+                  label={tx("終了", "End")}
                   value={block.endTime}
                   onChange={(v) => updateBlock(i, { ...block, endTime: v })}
                 />
                 {block.startTime > 0 || block.endTime > 0 ? (
-                  <span className="text-xs text-neutral-400 self-center">
-                    {formatTime(block.startTime)} – {block.endTime > 0 ? formatTime(block.endTime) : "end"}
+                  <span className="fr-tlab is-range">
+                    {formatTime(block.startTime)} – {block.endTime > 0 ? formatTime(block.endTime) : tx("最後", "end")}
                   </span>
                 ) : null}
               </div>
@@ -734,10 +704,10 @@ export default function BlockEditor({
 
           {block.type === "carousel" && (
             <div>
-              <div className="text-xs text-neutral-500 mb-1.5">
-                Carousel — {block.items.length} items (swipe horizontally in the post)
+              <div className="fr-hint">
+                {tx(`${block.items.length}件（投稿では横にスワイプ）`, `${block.items.length} items (swipe sideways in the post)`)}
               </div>
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="flex gap-2 overflow-x-auto pt-2 pr-2 pb-1">
                 {block.items.map((it, j) => (
                   <div key={j} className="relative shrink-0 w-40">
                     {it.type === "video" ? (
@@ -770,16 +740,16 @@ export default function BlockEditor({
                         </span>
                       </div>
                     )}
-                    <span className="absolute top-1 left-1 text-[10px] px-1 rounded bg-black/70 text-neutral-200">
+                    <span className="absolute top-1 left-1 text-[12px] font-semibold px-1.5 rounded bg-black/70 text-white">
                       {j + 1}
                     </span>
                     <button
                       type="button"
                       onClick={() => removeCarouselItem(i, j)}
                       aria-label="Remove from carousel"
-                      className="absolute -top-1.5 -right-1.5 w-5 h-5 flex items-center justify-center bg-neutral-600 hover:bg-neutral-500 text-neutral-100 rounded-full text-xs shadow"
+                      className="absolute -top-1.5 -right-1.5 w-6 h-6 flex items-center justify-center fr-cx rounded-full"
                     >
-                      ×
+                      <CrossIcon size={9} />
                     </button>
                     <div className="absolute bottom-1 inset-x-1 flex justify-between">
                       <button
@@ -807,9 +777,9 @@ export default function BlockEditor({
                   type="button"
                   onClick={() => handleAddMediaClick(i)}
                   disabled={uploading === i}
-                  className="shrink-0 w-40 h-24 border-2 border-dashed border-neutral-700 hover:border-neutral-500 rounded-lg text-neutral-400 hover:text-neutral-200 flex items-center justify-center text-sm transition disabled:opacity-50"
+                  className="fr-btn shrink-0 w-40 !h-24"
                 >
-                  {uploading === i ? "Uploading…" : "+ Add"}
+                  {uploading === i ? tx("アップロード中…", "Uploading…") : tx("追加", "Add")}
                 </button>
               </div>
               <CaptionInput
@@ -823,18 +793,19 @@ export default function BlockEditor({
               />
             </div>
           )}
+          </div>
         </div>
         </div>
       ))}
 
       {uploading !== null && (
-        <div className="text-center py-3 text-sm text-neutral-500">
-          {uploadProgress ?? "Uploading..."}
+        <div className="fr-note !py-3">
+          {uploadProgress ?? tx("アップロード中…", "Uploading…")}
         </div>
       )}
 
       {conversionNotice && (
-        <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-200">
+        <div className="fr-info">
           {tx(
             ".MOV の動画は、保存したあとに自動でMP4へ変換されます（変換が終わるまでPCでは再生できないことがあります）。",
             ".MOV videos are converted to MP4 after you save (until that finishes they may not play on a PC)."
@@ -843,42 +814,47 @@ export default function BlockEditor({
       )}
 
       {/* Add block buttons */}
-      <div className="flex flex-wrap gap-2 pt-2">
+      <div className="fr-adds">
         <button
           type="button"
           onClick={() => addBlock("text")}
-          className="flex items-center gap-1.5 px-3 py-2 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-sm text-neutral-300 transition"
+          className="fr-edit fr-add"
         >
-          <span className="text-base">T</span> Text
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3.5V2.5h8v1M7 2.5v9M5.5 11.5h3" /></svg>
+          <span>{tx("文章", "Text")}</span>
         </button>
         <button
           type="button"
           onClick={() => addBlock("image")}
-          className="flex items-center gap-1.5 px-3 py-2 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-sm text-neutral-300 transition"
+          className="fr-edit fr-add"
         >
-          <span className="text-base">🖼</span> Image
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="11" height="9" rx="1.5" /><path d="M2 10l3-3 2.2 2.2L9 7.4l3.2 3.1" /></svg>
+          <span>{tx("画像", "Image")}</span>
         </button>
         <button
           type="button"
           onClick={() => addBlock("video")}
-          className="flex items-center gap-1.5 px-3 py-2 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-sm text-neutral-300 transition"
+          className="fr-edit fr-add"
         >
-          <span className="text-base">🎬</span> Video
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1.2" y="3.2" width="7.8" height="7.6" rx="1.5" /><path d="M9 6.4l3.8-2.2v5.6L9 7.6" /></svg>
+          <span>{tx("動画", "Video")}</span>
         </button>
         <button
           type="button"
           onClick={() => addBlock("youtube")}
-          className="flex items-center gap-1.5 px-3 py-2 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-sm text-neutral-300 transition"
+          className="fr-edit fr-add"
         >
-          <span className="text-base">▶</span> YouTube
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1.2" y="2.7" width="11.6" height="8.6" rx="2.4" /><path d="M5.9 5.2l3 1.8-3 1.8z" fill="currentColor" /></svg>
+          <span className="fr-lat">YouTube</span>
         </button>
         {mediaLibrary.length > 0 && (
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-sm text-neutral-300 transition"
+            className="fr-edit fr-add"
           >
-            <span className="text-base">♻</span> Reuse
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11.8 5.2A5 5 0 0 0 2.6 4.6M2.2 8.8a5 5 0 0 0 9.2.6M2.3 2.2v2.6h2.6M11.7 11.8V9.2H9.1" /></svg>
+          <span>{tx("再利用", "Reuse")}</span>
           </button>
         )}
       </div>

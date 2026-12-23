@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import TagPill from "./TagPill";
+import { useTx } from "./LangContext";
 
 type Tag = { name: string; color?: string | null };
 
@@ -17,6 +18,7 @@ export default function TagList({
   max?: number;
   className?: string;
 }) {
+  const tx = useTx();
   const [expanded, setExpanded] = useState(false);
   if (!tags || tags.length === 0) return null;
 
@@ -38,7 +40,7 @@ export default function TagList({
         <button
           type="button"
           onClick={(e) => toggle(e, true)}
-          className="text-xs text-neutral-500 hover:text-neutral-300 transition"
+          className="fr-link"
         >
           +{hidden}
         </button>
@@ -47,9 +49,9 @@ export default function TagList({
         <button
           type="button"
           onClick={(e) => toggle(e, false)}
-          className="text-xs text-neutral-600 hover:text-neutral-400 transition"
+          className="fr-link"
         >
-          Hide
+          {tx("閉じる", "Hide")}
         </button>
       )}
     </span>

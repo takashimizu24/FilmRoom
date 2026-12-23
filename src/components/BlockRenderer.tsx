@@ -5,11 +5,13 @@ import type { Block } from "@/lib/types";
 import { YouTubePlayer, UploadedVideo } from "./VideoPlayer";
 import MediaCarousel from "./MediaCarousel";
 import TagList from "./TagList";
+import { useTx } from "./LangContext";
 import BlockComments from "./BlockComments";
 import { blockAnchorId, groupBlocks, hasGroups } from "@/lib/blocks";
 import { linkify } from "@/lib/linkify";
 
 function TextBlock({ content }: { content: string }) {
+  const tx = useTx();
   const [translated, setTranslated] = useState<string | null>(null);
   const [translating, setTranslating] = useState(false);
   const [translateError, setTranslateError] = useState(false);
@@ -42,25 +44,25 @@ function TextBlock({ content }: { content: string }) {
   return (
     <div>
       {content.split("\n").map((line, j) => (
-        <p key={j} className="mb-2 text-neutral-300 leading-relaxed">
+        <p key={j} className="fr-text">
           {line ? linkify(line) : " "}
         </p>
       ))}
       {translated && (
-        <p className="text-neutral-500 text-sm mb-2 italic leading-relaxed whitespace-pre-line">
+        <p className="fr-text is-tr">
           {linkify(translated)}
         </p>
       )}
       {translateError && (
-        <p className="text-red-400 text-xs mb-2">Translation failed. Try again.</p>
+        <p className="fr-bad">{tx("翻訳できませんでした。もう一度お試しください。", "Translation failed. Try again.")}</p>
       )}
       <button
         type="button"
         onClick={handleTranslate}
         disabled={translating}
-        className="text-xs text-neutral-500 hover:text-neutral-300 transition mb-2 disabled:opacity-50"
+        className="fr-link"
       >
-        {translating ? "Translating..." : translated ? "Hide translation" : "Translate"}
+        {translating ? tx("翻訳中…", "Translating…") : translated ? tx("翻訳を閉じる", "Hide translation") : tx("翻訳", "Translate")}
       </button>
     </div>
   );
@@ -107,7 +109,7 @@ export default function BlockRenderer({
             break;
           case "image":
             media = (
-              <div className="rounded-xl overflow-hidden">
+              <div className="rounded-[10px] overflow-hidden">
                 <img src={block.url} alt="" className="w-full" />
               </div>
             );
@@ -132,7 +134,7 @@ export default function BlockRenderer({
         const tags = "tags" in block ? block.tags : undefined;
         const isText = block.type === "text";
         return (
-          <div key={i} id={blockAnchorId(i)} className="scroll-mt-20 target:ring-2 target:ring-neutral-500 rounded-xl">
+          <div key={i} id={blockAnchorId(i)} className="scroll-mt-20 target:ring-2 target:ring-[#ff5100] rounded-[10px]">
             {media}
             {withComments ? (
               <BlockComments
@@ -158,13 +160,14 @@ export default function BlockRenderer({
       {groups.map((group) => (
         <section
           key={group.startIndex}
-          className="glass rounded-2xl p-4"
-          style={{ backgroundColor: "rgba(10, 10, 12, 0.55)" }}
+          className="fr-blk"
         >
           {group.title && (
-            <h2 className="text-sm font-semibold text-neutral-200 mb-3">{group.title}</h2>
+            <div className="fr-blk-h">
+              <h2 className="fr-gn">{group.title}</h2>
+            </div>
           )}
-          <div className="space-y-4">
+          <div className="fr-blk-b space-y-4">
             {group.items.map(({ block, index }) => renderBlock(block, index))}
           </div>
         </section>

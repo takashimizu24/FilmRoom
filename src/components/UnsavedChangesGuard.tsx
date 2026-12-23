@@ -127,31 +127,31 @@ export default function UnsavedChangesGuard({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60"
+      className="fr-page-type fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60"
       onClick={() => !saving && handleCancel()}
     >
-      <div className="glass-strong rounded-2xl p-5 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-base font-semibold text-neutral-100 mb-1">{tx("変更が保存されていません", "Unsaved changes")}</h2>
-        <p className="text-sm text-neutral-400 mb-4">{tx("この編集内容を保存しますか？", "Save what you’ve edited?")}</p>
+      <div className="fr-pop p-5 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+        <h2 className="fr-h2 !mt-0 !mb-2">{tx("変更が保存されていません", "Unsaved changes")}</h2>
+        <p className="fr-hint !mb-4">{tx("この編集内容を保存しますか？", "Save what you’ve edited?")}</p>
         <div className="flex flex-col gap-2">
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium transition disabled:opacity-50"
+            className="fr-btn is-main w-full"
           >
             {saving ? tx("保存中…", "Saving…") : tx("保存する", "Save")}
           </button>
           <button
             onClick={handleDiscard}
             disabled={saving}
-            className="w-full py-2.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-sm transition disabled:opacity-50"
+            className="fr-btn w-full"
           >
             {tx("保存せずに移動", "Leave without saving")}
           </button>
           <button
             onClick={handleCancel}
             disabled={saving}
-            className="w-full py-2 text-neutral-400 hover:text-neutral-200 text-sm transition disabled:opacity-50"
+            className="fr-btn is-bare w-full"
           >
             {tx("キャンセル", "Cancel")}
           </button>

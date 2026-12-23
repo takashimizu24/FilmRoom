@@ -1,6 +1,8 @@
 "use client";
 
 import { extractYoutubeId } from "./VideoPlayer";
+import { useTx } from "./LangContext";
+import { CrossIcon } from "./PostFields";
 
 export type MediaItem = {
   type: "video" | "image" | "youtube";
@@ -24,42 +26,43 @@ export default function MediaPicker({
   onPick: (item: MediaItem) => void;
   onClose: () => void;
 }) {
+  const tx = useTx();
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fr-page-type fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4"
       onClick={onClose}
     >
       <div
-        className="glass-strong w-full max-w-2xl max-h-[85vh] flex flex-col rounded-xl overflow-hidden"
+        className="fr-pop w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-800">
-          <h3 className="font-semibold text-neutral-200">Reuse existing media</h3>
+        <div className="flex items-center justify-between pl-4 pr-2 py-2">
+          <h3 className="fr-h2 !m-0">{tx("使った素材から選ぶ", "Reuse existing media")}</h3>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="w-9 h-9 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800 transition text-xl"
+            aria-label={tx("閉じる", "Close")}
+            className="w-9 h-9 flex items-center justify-center"
           >
-            ×
+            <CrossIcon size={14} />
           </button>
         </div>
 
         {items.length === 0 ? (
-          <div className="p-8 text-center text-neutral-500 text-sm">
-            No media has been added to this team yet.
+          <div className="fr-none p-8">
+            {tx("このチームの素材はまだありません", "No media has been added to this team yet.")}
           </div>
         ) : (
-          <div className="overflow-y-auto p-3 grid grid-cols-1 sm:grid-cols-2 gap-4 content-start auto-rows-max">
+          <div className="overflow-y-auto px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-4 content-start auto-rows-max">
             {items.map((item) => {
               const ytId = item.type === "youtube" ? extractYoutubeId(item.url) : null;
               const caption = item.caption?.trim();
               const typeLabel =
-                item.type === "youtube" ? "YouTube" : item.type === "video" ? "Video" : "Image";
+                item.type === "youtube" ? "YouTube" : item.type === "video" ? tx("動画", "Video") : tx("画像", "Image");
               return (
                 <div
                   key={`${item.type}|${item.url}`}
-                  className="flex flex-col bg-lift border border-line rounded-lg overflow-hidden"
+                  className="fr-mcard flex flex-col overflow-hidden"
                 >
                   <div className="relative aspect-video min-h-[160px] bg-black flex items-center justify-center">
                     {item.type === "image" && (
@@ -99,9 +102,9 @@ export default function MediaPicker({
                           allowFullScreen
                         />
                       ) : (
-                        <span className="text-neutral-500 text-xs">Invalid YouTube link</span>
+                        <span className="text-white/70 text-sm">{tx("YouTubeのURLが正しくありません", "Invalid YouTube link")}</span>
                       ))}
-                    <span className="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 rounded bg-black/70 text-neutral-200 pointer-events-none">
+                    <span className="absolute top-1 right-1 text-[12px] font-semibold px-1.5 py-0.5 rounded bg-black/70 text-white pointer-events-none">
                       {typeLabel}
                     </span>
                   </div>
@@ -110,17 +113,17 @@ export default function MediaPicker({
                     <div className="min-w-0">
                       {caption ? (
                         <>
-                          <p className="text-sm font-semibold text-neutral-100 line-clamp-2 leading-snug">
+                          <p className="fr-stitle !whitespace-normal line-clamp-2">
                             {caption}
                           </p>
-                          <p className="text-xs text-neutral-500 line-clamp-1 mt-0.5">
-                            From: {item.postTitle}
+                          <p className="fr-hint line-clamp-1 !m-0">
+                            {tx("投稿：", "From: ")}{item.postTitle}
                           </p>
                         </>
                       ) : (
-                        <p className="text-sm font-medium text-neutral-200 line-clamp-2 leading-snug">
+                        <p className="fr-stitle !whitespace-normal line-clamp-2">
                           {item.postTitle || (
-                            <span className="text-neutral-500 font-normal">Untitled</span>
+                            <span className="text-neutral-500 font-normal">{tx("無題", "Untitled")}</span>
                           )}
                         </p>
                       )}
@@ -128,9 +131,9 @@ export default function MediaPicker({
                     <button
                       type="button"
                       onClick={() => onPick(item)}
-                      className="w-full py-2.5 bg-cta hover:bg-cta-hover active:opacity-90 rounded-lg text-sm font-semibold text-cta-ink transition"
+                      className="fr-btn is-main w-full"
                     >
-                      Use this
+                      {tx("これを使う", "Use this")}
                     </button>
                   </div>
                 </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTx } from "@/components/LangContext";
+import { CrossIcon } from "@/components/PostFields";
 
 // The schedule's practices, events, tournaments and games a post belongs to, picked on the post screen.
 // FilmRoom runs inside the schedule app (under /film), so the schedule's data and its /api/film-link are
@@ -142,50 +143,51 @@ export default function SchedulePicker({ s }: { s: ReturnType<typeof useSchedule
         disabled={lock}
         onClick={() => toggle(x.key)}
         aria-pressed={on}
-        className={`w-full flex items-center gap-3 text-left rounded-lg px-3 py-2 transition ${game ? "pl-8" : ""} ${
-          on ? "bg-neutral-700" : "bg-neutral-800/60 hover:bg-neutral-800"
-        } ${lock ? "opacity-40" : ""}`}
+        className={`fr-srow${game ? " is-game" : ""}${on ? " is-on" : ""}`}
       >
         <span
-          className={`shrink-0 w-5 h-5 rounded-md flex items-center justify-center text-[13px] font-bold ${on ? "bg-cta text-cta-ink" : "bg-neutral-900"}`}
+          className="fr-sbox"
           aria-hidden="true"
         >
-          {on ? "✓" : ""}
+          {on && (
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" className="block">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          )}
         </span>
-        <span className="fr-num shrink-0 w-[68px] text-neutral-200 text-[15px] leading-none">
-          {md} <small className="text-[11px] text-neutral-500">{wd}</small>
+        <span className="fr-sday">
+          {md} <small>{wd}</small>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-bold leading-tight" style={{ color: TEAM_COLOR[x.team] ?? TEAM_COLOR.both }}>
+          <span className="fr-skind" style={{ color: TEAM_COLOR[x.team] ?? TEAM_COLOR.both }}>
             {tx(...KIND[x.kind])}
-            {x.sub ? <span className="text-neutral-500 font-normal"> · {x.sub}</span> : null}
+            {x.sub ? <span> / {x.sub}</span> : null}
           </span>
-          <span className="block truncate text-sm text-neutral-100">{x.title}</span>
+          <span className="fr-stitle">{x.title}</span>
         </span>
         {x.other && !on ? (
-          <span className="shrink-0 text-[11px] text-neutral-500">{tx("別の投稿あり", "Other post")}</span>
+          <span className="fr-sother">{tx("別の投稿あり", "Other post")}</span>
         ) : null}
       </button>
     );
   };
   return (
-    <div>
-      <label className="block text-sm font-medium text-neutral-400 mb-1">{tx("予定（練習・大会・試合）", "Schedule (practice, tournament, game)")}</label>
+    <div className="fr-f">
+      <span className="fr-lab">{tx("予定（練習・大会・試合）", "Schedule (practice, tournament, game)")}</span>
       {chosen.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-2">
+        <div className="fr-picks is-first">
           {chosen.map((x) => {
             const { md } = label(x);
             return (
-              <span key={x.key} className="flex items-center gap-1.5 pl-3 pr-1 py-1 bg-neutral-800 rounded-full text-xs text-neutral-200">
-                <i className="w-1.5 h-1.5 rounded-full" style={{ background: TEAM_COLOR[x.team] ?? TEAM_COLOR.both }} aria-hidden="true" />
-                <span className="fr-num">{md}</span> {tx(...KIND[x.kind])} {x.title}
+              <span key={x.key} className="fr-pick">
+                <i style={{ background: TEAM_COLOR[x.team] ?? TEAM_COLOR.both }} aria-hidden="true" />
+                <span className="fr-pick-t"><b>{md}</b> {tx(...KIND[x.kind])} {x.title}</span>
                 <button
                   type="button"
                   onClick={() => toggle(x.key)}
                   aria-label={tx("外す", "Remove")}
-                  className="w-6 h-6 flex items-center justify-center rounded-full text-neutral-500 hover:text-neutral-200 hover:bg-neutral-700"
                 >
-                  ×
+                  <CrossIcon />
                 </button>
               </span>
             );
@@ -196,39 +198,39 @@ export default function SchedulePicker({ s }: { s: ReturnType<typeof useSchedule
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="px-4 h-9 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-sm text-neutral-200 transition"
+        className="fr-btn"
       >
         {open ? tx("閉じる", "Close") : chosen.length ? tx("予定を変える", "Change") : tx("予定を選ぶ", "Pick from schedule")}
       </button>
       {open && (
-        <div className="mt-2 rounded-xl bg-neutral-900 p-2">
-          <div className="flex gap-2 mb-2">
+        <div className="fr-spanel">
+          <div className="flex flex-wrap gap-2 mb-2">
             <input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={tx("名称・相手・日付で探す", "Search title, opponent, date")}
               aria-label={tx("フリーワード", "Search")}
-              className="min-w-0 flex-1 h-10 px-3 rounded-lg bg-neutral-800 text-sm text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-500"
+              className="fr-in is-lift is-find"
             />
             <input
               type="date"
               value={on}
               onChange={(e) => setOn(e.target.value)}
               aria-label={tx("日付", "Date")}
-              className="shrink-0 w-[9.5rem] h-10 px-3 rounded-lg bg-neutral-800 text-sm text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-500 [color-scheme:dark]"
+              className="fr-in is-lift is-date"
             />
           </div>
           {(q || on) && (
-            <div className="flex items-center justify-between px-1 mb-1 text-xs text-neutral-500">
+            <div className="fr-sfound">
               <span>{tx(`${shown.length}件`, `${shown.length} found`)}</span>
-              <button type="button" onClick={() => { setQ(""); setOn(""); }} className="px-3 h-8 rounded-lg bg-neutral-800 text-neutral-300 hover:bg-neutral-700">
+              <button type="button" onClick={() => { setQ(""); setOn(""); }} className="fr-btn is-lift is-sm">
                 {tx("条件を消す", "Clear")}
               </button>
             </div>
           )}
-          <div className="max-h-[360px] overflow-y-auto overscroll-contain space-y-1">
-            {shown.length ? shown.map(row) : <p className="text-sm text-neutral-500 p-2">{items.length ? tx("条件に合う予定はありません", "Nothing matches") : tx("この期間の予定はありません", "Nothing on the schedule")}</p>}
+          <div className="max-h-[360px] overflow-y-auto overscroll-contain space-y-1 rounded-lg">
+            {shown.length ? shown.map(row) : <p className="fr-snone">{items.length ? tx("条件に合う予定はありません", "Nothing matches") : tx("この期間の予定はありません", "Nothing on the schedule")}</p>}
           </div>
         </div>
       )}
