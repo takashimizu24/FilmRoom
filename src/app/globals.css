@@ -759,6 +759,16 @@ html, body { overscroll-behavior: none; }
 .fr-tagp { font-size: calc(14px + var(--en)); line-height: 18px; }
 .fr-text { margin-bottom: 8px; max-width: 48em; font-size: calc(16px + var(--en)); line-height: 1.75; color: var(--fr-ink); overflow-wrap: anywhere; }
 .fr-text.is-tr { font-size: calc(15px + var(--en)); white-space: pre-line; color: var(--fr-mute); }
+.fr-clip { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: calc(13px + var(--en)); font-weight: 600; line-height: 18px; color: var(--fr-mute); }
+html:not([data-lang="en"]) .fr-clip span { position: relative; top: -0.6px; }
+.fr-clip b { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--fr-ink); }
+.fr-cnum { position: absolute; top: 10px; right: 10px; z-index: 20; display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px 0 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.7); color: #ffffff; font-size: 15px; line-height: 26px; pointer-events: none; }
+.fr-cnum b { position: relative; top: -0.7px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fr-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.fr-dots button { position: relative; width: 8px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--fr-mute) 50%, transparent); transition: width 0.15s, background-color 0.15s; }
+.fr-dots button::after { content: ""; position: absolute; inset: -8px -3px; }
+.fr-dots button[aria-current] { width: 24px; background: var(--fr-ink); }
+@media (hover: hover) { .fr-dots button:hover:not([aria-current]) { background: var(--fr-mute); } }
 .fr-cbtn { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 8px; font-size: calc(14px + var(--en)); font-weight: 700; color: var(--fr-mute); }
 .fr-cbtn.is-on { color: var(--fr-ink); }
 .fr-thread { margin-top: 8px; padding: 16px; }

@@ -42,6 +42,7 @@ export function YouTubePlayer({
   startTime?: number;
   endTime?: number;
 }) {
+  const tx = useTx();
   const videoId = extractYoutubeId(url);
   if (!videoId) return <p className="text-red-400 text-sm">Invalid YouTube URL</p>;
 
@@ -53,13 +54,16 @@ export function YouTubePlayer({
 
   const timeLabel =
     startTime > 0 || endTime > 0
-      ? `${formatTime(startTime)} – ${endTime > 0 ? formatTime(endTime) : "end"}`
+      ? `${formatTime(startTime)} – ${endTime > 0 ? formatTime(endTime) : tx("最後", "end")}`
       : null;
 
   return (
     <div>
       {timeLabel && (
-        <div className="text-xs text-neutral-500 mb-1">Clip: {timeLabel}</div>
+        <div className="fr-clip">
+          <span>{tx("再生範囲", "Clip")}</span>
+          <b>{timeLabel}</b>
+        </div>
       )}
       {/* Browser view: iframe */}
       <div className="relative w-full pt-[56.25%] bg-black rounded-xl overflow-hidden print:hidden">
