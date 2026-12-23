@@ -801,3 +801,26 @@ html:not([data-lang="en"]) .fr-clip span { position: relative; top: -0.6px; }
 .fr-lat { position: relative; top: -0.6px; }
 html[data-lang="en"] :is(.fr-page, .fr-page-type) :is(.fr-btn, .fr-add, .fr-top-btn, .fr-divb) { padding-bottom: 1.2px; }
 html[data-lang="en"] .fr-add .fr-lat { top: 0; }
+
+/* ---------------------------------------------------------------------------
+   An uploaded video over the whole screen: the browser's own full screen, or (iPhone) the page's.
+   --------------------------------------------------------------------------- */
+.fr-player[data-full] { --st: 0px; --sr: 0px; --sb: 0px; --sl: 0px; border-radius: 0; }
+.fr-player[data-full] > video { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.fr-player[data-full="page"] {
+  position: fixed; inset: 0; z-index: 2147483000; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; color: #ffffff; touch-action: none; overscroll-behavior: contain;
+}
+.fr-player[data-turned] { inset: 50% auto auto 50%; width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); }
+.fr-mid { position: absolute; inset: 0; z-index: 15; display: flex; align-items: center; justify-content: center; gap: 36px; pointer-events: none; transition: opacity 0.2s; }
+.fr-mid button, .fr-ftop button { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(0, 0, 0, 0.45); color: #ffffff; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.fr-mid button { width: 60px; height: 60px; }
+.fr-mid button svg { width: 34px; height: 34px; }
+.fr-mid .is-play { width: 72px; height: 72px; }
+.fr-ftop { position: absolute; top: calc(12px + var(--st)); left: calc(12px + var(--sl)); right: calc(12px + var(--sr)); z-index: 40; display: flex; justify-content: space-between; pointer-events: none; transition: opacity 0.2s; }
+.fr-ftop button { width: 44px; height: 44px; }
+.is-off:is(.fr-mid, .fr-ftop) { opacity: 0; }
+.is-off:is(.fr-mid, .fr-ftop) button { pointer-events: none; }
+.fr-mid button:active, .fr-ftop button:active { background: rgba(255, 255, 255, 0.28); }
+.fr-player[data-full] .fr-bar { padding: 40px calc(16px + var(--sr)) calc(10px + var(--sb)) calc(16px + var(--sl)); }
+.fr-player[data-full] .fr-bar button { min-width: 40px; min-height: 40px; }

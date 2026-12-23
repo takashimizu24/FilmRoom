@@ -1,7 +1,7 @@
 "use client";
 
 import { useTx } from "@/components/LangContext";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { posterUrlFor } from "@/lib/posters";
 
 export function extractYoutubeId(url: string): string | null {
@@ -136,6 +136,46 @@ const ChevronLeftIcon = () => (
   <svg {...iconProps}><path d="m15 18-6-6 6-6" /></svg>
 );
 
+const ShrinkIcon = () => (
+  <svg {...iconProps}><path d="M8 3v3a2 2 0 0 1-2 2H3" /><path d="M21 8h-3a2 2 0 0 1-2-2V3" /><path d="M3 16h3a2 2 0 0 1 2 2v3" /><path d="M16 21v-3a2 2 0 0 1 2-2h3" /></svg>
+);
+const CloseIcon = () => (
+  <svg {...iconProps}><path d="M6 6l12 12M18 6 6 18" /></svg>
+);
+const TurnIcon = () => (
+  <svg {...iconProps}><rect x="3" y="10" width="18" height="11" rx="2" /><path d="M7 6a6 6 0 0 1 9-1" /><path d="M16.5 1.5V5H13" /></svg>
+);
+// An arrow round the number of seconds it moves by.
+const SkipIcon = ({ forward = false }: { forward?: boolean }) => (
+  <svg {...iconProps} strokeWidth={1.6}>
+    <g transform={forward ? "matrix(-1 0 0 1 24 0)" : undefined}>
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </g>
+    <text x="12" y="15.7" textAnchor="middle" className="fr-num" fontSize="10.5" style={{ fontWeight: 700 }} fill="currentColor" stroke="none">{SKIP}</text>
+  </svg>
+);
+
+/** Seconds the back/forward buttons of the full screen move by. */
+const SKIP = 5;
+
+/** The notch and home-bar margins. A page inside a frame can't count on env() for them, so the outermost page is asked. */
+function safeArea(): number[] {
+  try {
+    const d = window.top!.document;
+    const el = d.createElement("div");
+    el.style.cssText =
+      "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+    d.body.appendChild(el);
+    const c = window.top!.getComputedStyle(el);
+    const out = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map((v) => parseFloat(v) || 0);
+    el.remove();
+    return out;
+  } catch {
+    return [0, 0, 0, 0];
+  }
+}
+
 const SPEEDS = [0.5, 0.75, 1, 1.5, 2];
 
 export function UploadedVideo({ url, active = true }: { url: string; active?: boolean }) {
@@ -152,6 +192,12 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
   const [pipSupported, setPipSupported] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [holdPaused, setHoldPaused] = useState(false);
+  // Full screen: the browser's own where an element can have it (PC, Android, iPad). An iPhone only offers its
+  // built-in player, whose buttons move by 10 seconds and can't be changed, so there the player is laid over
+  // the whole screen by the page itself ("page").
+  const [full, setFull] = useState<false | "browser" | "page">(false);
+  const [turned, setTurned] = useState(false); // laid on its side, for a phone locked upright
+  const [canTurn, setCanTurn] = useState(false);
   // A file that has gone missing from storage otherwise plays as a silent black
   // box, which reads as "the app is broken" rather than "this clip is gone".
   // Why playback failed. A <video> reports a missing file and a format it can't
@@ -253,12 +299,83 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
     return () => document.removeEventListener("mousedown", onDocMouseDown);
   }, [menuOpen]);
 
+  useEffect(() => {
+    function onChange() {
+      const on = !!containerRef.current && document.fullscreenElement === containerRef.current;
+      setFull((f) => (on ? "browser" : f === "browser" ? false : f));
+    }
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  // Laying the player over the whole screen, and putting everything back afterwards.
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (full !== "page" || !el) return;
+    const holder = el.parentElement!;
+    // The top layer: over the header, and clear of whatever scrolls or clips around it.
+    if (typeof el.showPopover === "function") {
+      el.setAttribute("popover", "manual");
+      el.showPopover();
+    }
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    // Inside the schedule app, the frame itself goes over that app's header and bottom menu.
+    let frame: HTMLElement | null = null;
+    let frameStyle = "";
+    try {
+      frame = window.frameElement?.parentElement ?? null;
+    } catch {
+      /* framed by another site */
+    }
+    if (frame) {
+      frameStyle = frame.style.cssText;
+      frame.style.setProperty("z-index", "2147483000", "important");
+      frame.style.setProperty("top", "0", "important");
+      frame.style.setProperty("padding-top", "0", "important");
+    }
+    return () => {
+      if (frame) frame.style.cssText = frameStyle;
+      root.style.overflow = overflow;
+      if (el.hasAttribute("popover")) {
+        if (el.isConnected) el.hidePopover();
+        el.removeAttribute("popover");
+      }
+      holder.style.height = "";
+    };
+  }, [full]);
+
+  // The margins, and whether turning helps, follow the way the phone is held.
+  useEffect(() => {
+    if (full !== "page") return;
+    function measure() {
+      const el = containerRef.current;
+      const v = videoRef.current;
+      if (!el) return;
+      const upright = window.innerHeight > window.innerWidth;
+      setCanTurn(upright && !!v && v.videoWidth > v.videoHeight);
+      if (!upright) setTurned(false);
+      const [t, r, b, l] = safeArea();
+      const sides = turned && upright ? [r, b, l, t] : [t, r, b, l];
+      ["--st", "--sr", "--sb", "--sl"].forEach((k, i) => el.style.setProperty(k, `${sides[i]}px`));
+    }
+    measure();
+    const v = videoRef.current;
+    window.addEventListener("resize", measure);
+    v?.addEventListener("loadedmetadata", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      v?.removeEventListener("loadedmetadata", measure);
+    };
+  }, [full, turned]);
+
   function scheduleHide() {
     if (hideTimer.current) clearTimeout(hideTimer.current);
     hideTimer.current = setTimeout(() => {
       const v = videoRef.current;
       if (v && !v.paused && !keepVisible.current) setControlsVisible(false);
-    }, 1600);
+    }, full ? 2600 : 1600);
   }
 
   // Reveal the controls; while playing, arm the auto-hide so they fade again.
@@ -371,30 +488,65 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
     setMenuOpen(false);
   }
 
-  function toggleFullscreen() {
-    const c = containerRef.current;
-    const v = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
-    if (document.fullscreenElement) {
-      document.exitFullscreen();
-    } else if (c?.requestFullscreen) {
-      c.requestFullscreen();
-    } else if (v?.webkitEnterFullscreen) {
-      // iOS Safari fallback
-      v.webkitEnterFullscreen();
+  function skip(seconds: number) {
+    const v = videoRef.current;
+    if (!v) return;
+    ensureLoaded();
+    const end = isFinite(v.duration) ? v.duration : Infinity;
+    v.currentTime = Math.max(0, Math.min(end, v.currentTime + seconds));
+    setCurrent(v.currentTime);
+    bumpControls();
+  }
+
+  function leaveFull() {
+    setTurned(false);
+    setMenuOpen(false);
+    setSpeedOpen(false);
+    if (document.fullscreenElement) document.exitFullscreen();
+    else setFull(false);
+  }
+
+  useEffect(() => {
+    if (!full) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        skip(e.key === "ArrowLeft" ? -SKIP : SKIP);
+      } else if (e.key === "Escape" && full === "page") {
+        leaveFull();
+      }
     }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
+
+  function toggleFullscreen() {
+    if (full) return leaveFull();
+    const c = containerRef.current;
+    if (!c) return;
+    const cover = () => {
+      // Its place in the page is kept, so the page doesn't jump underneath.
+      const holder = c.parentElement!;
+      holder.style.height = `${holder.offsetHeight}px`;
+      setFull("page");
+    };
+    if (c.requestFullscreen) c.requestFullscreen().catch(cover);
+    else cover();
   }
 
   const rowClass =
     "flex items-center gap-3 w-full px-3 py-2.5 text-left text-neutral-200 hover:bg-neutral-800 transition";
   const ctrlBtn =
-    "inline-flex items-center justify-center h-8 w-8 rounded text-neutral-200 hover:text-white hover:bg-lift-2 transition shrink-0";
+    "inline-flex items-center justify-center h-8 w-8 rounded text-white hover:bg-white/20 transition shrink-0";
 
   return (
     <div>
       {/* Browser view: custom controls */}
       <div
         ref={containerRef}
-        className="relative w-full bg-black rounded-xl overflow-hidden print:hidden select-none [-webkit-touch-callout:none]"
+        data-full={full || undefined}
+        data-turned={(full === "page" && turned) || undefined}
+        className="fr-player relative w-full bg-black rounded-xl overflow-hidden print:hidden select-none [-webkit-touch-callout:none]"
       >
         <video
           ref={videoRef}
@@ -428,8 +580,8 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
             black rectangle with dead controls. */}
         {failure && (
           <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-1 bg-black/80 px-6 text-center">
-            <p className="text-sm text-neutral-200">{failure.title}</p>
-            <p className="text-xs text-neutral-500">{failure.detail}</p>
+            <p className="text-sm text-white">{failure.title}</p>
+            <p className="text-xs text-white/70">{failure.detail}</p>
           </div>
         )}
 
@@ -448,7 +600,32 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
             indicator) so tapping the big circle always starts playback, rather
             than relying on the gesture layer underneath. While held-paused it
             stays a passive indicator — releasing the press resumes. */}
-        {!playing && (
+        {full && !holdPaused && (
+          <div className={`fr-mid ${controlsVisible ? "" : "is-off"}`}>
+            <button type="button" onClick={() => skip(-SKIP)} aria-label={tx("5秒戻る", "Back 5 seconds")}>
+              <SkipIcon />
+            </button>
+            <button type="button" className="is-play" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
+              {playing ? <PauseIcon /> : <PlayIcon />}
+            </button>
+            <button type="button" onClick={() => skip(SKIP)} aria-label={tx("5秒進む", "Forward 5 seconds")}>
+              <SkipIcon forward />
+            </button>
+          </div>
+        )}
+        {full === "page" && (
+          <div className={`fr-ftop ${controlsVisible || failure ? "" : "is-off"}`}>
+            <button type="button" onClick={leaveFull} aria-label={tx("フル画面を閉じる", "Close full screen")}>
+              <CloseIcon />
+            </button>
+            {canTurn && (
+              <button type="button" onClick={() => { setTurned((t) => !t); bumpControls(); }} aria-label={tx("横向きにする", "Turn sideways")}>
+                <TurnIcon />
+              </button>
+            )}
+          </div>
+        )}
+        {!playing && (!full || holdPaused) && (
           <div className="absolute inset-0 z-[15] flex items-center justify-center pointer-events-none">
             {holdPaused ? (
               <div className="h-16 w-16 rounded-full bg-black/45 backdrop-blur-sm flex items-center justify-center text-white [&_svg]:h-8 [&_svg]:w-8">
@@ -475,7 +652,7 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
         {/* Control bar */}
         <div
           onPointerDown={() => bumpControls()}
-          className={`absolute inset-x-0 bottom-0 z-20 px-3 pt-10 pb-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent transition-opacity duration-200 ${
+          className={`fr-bar absolute inset-x-0 bottom-0 z-20 px-3 pt-10 pb-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent transition-opacity duration-200 ${
             controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
         >
@@ -489,11 +666,11 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
             aria-label="Seek"
             className="w-full h-1 mb-2 cursor-pointer accent-white"
           />
-          <div className="flex items-center gap-1 text-neutral-100 [&_svg]:block">
+          <div className="flex items-center gap-1 text-white [&_svg]:block">
             <button type="button" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"} className={ctrlBtn}>
               {playing ? <PauseIcon /> : <PlayIcon />}
             </button>
-            <span className="text-xs tabular-nums leading-none text-neutral-200 select-none px-1.5 shrink-0">
+            <span className="text-xs tabular-nums leading-none text-white select-none px-1.5 shrink-0">
               {formatTime(current)} / {formatTime(duration)}
             </span>
             <div className="flex-1" />
@@ -569,8 +746,8 @@ export function UploadedVideo({ url, active = true }: { url: string; active?: bo
               )}
             </div>
 
-            <button type="button" onClick={toggleFullscreen} aria-label="Fullscreen" className={ctrlBtn}>
-              <FullscreenIcon />
+            <button type="button" onClick={toggleFullscreen} aria-label={full ? "Exit fullscreen" : "Fullscreen"} className={ctrlBtn}>
+              {full ? <ShrinkIcon /> : <FullscreenIcon />}
             </button>
           </div>
         </div>
