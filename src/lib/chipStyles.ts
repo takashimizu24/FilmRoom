@@ -1,14 +1,14 @@
 import type { CSSProperties } from "react";
-import { hexAlpha, inkOn } from "./color";
+import { hexAlpha, hueText, inkOn } from "./color";
 
 // A tag pill in a filter list: faint wash of its own colour, ring and text
-// turning up when it is the active filter.
+// turning up when it is the active filter. The text colour comes from the `fr-hue` class.
 export function tagPillStyle(color: string | null, selected: boolean): CSSProperties | undefined {
   if (!color) return undefined;
   return {
     backgroundColor: hexAlpha(color, selected ? 0.32 : 0.16) ?? undefined,
     borderColor: hexAlpha(color, selected ? 0.75 : 0.4) ?? undefined,
-    color: `color-mix(in srgb, ${color} var(--hue-ink-mix), var(--hue-ink-base))`,
+    ...hueText(color, { wash: selected ? 0.32 : 0.16 }),
   };
 }
 

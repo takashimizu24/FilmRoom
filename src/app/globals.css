@@ -496,6 +496,9 @@ body {
   color: var(--fr-tag-ink);
 }
 .fr-more { color: var(--fr-mute); }
+/* Text in a tag's own colour, made readable for each theme by hueText() in lib/color.ts. */
+.fr-hue.fr-hue { color: var(--hue-d); }
+:root[data-theme="light"] .fr-hue.fr-hue { color: var(--hue-l); }
 
 /* The bottom row: poster / date on a quiet ground (half the row, more if the name needs it), the event
    on its team colour. */

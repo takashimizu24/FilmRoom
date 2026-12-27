@@ -164,7 +164,7 @@ export default function FilterControls({
                         }}
                         aria-pressed={selected}
                         style={tagPillStyle(tag.color, selected)}
-                        className={`fr-tchip ${tagPillClass} ${tag.color ? "" : tagPillFallback(selected)}`}
+                        className={`fr-tchip ${tagPillClass} ${tag.color ? "fr-hue" : tagPillFallback(selected)}`}
                       >
                         {selected && <Check />}
                         <span>#{tag.name} ({tag.count})</span>

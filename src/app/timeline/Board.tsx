@@ -15,7 +15,7 @@ import FilterSheet from "@/components/FilterSheet";
 import { useBoardFilter } from "@/components/BoardFilterContext";
 import { groupBandStyle } from "@/lib/chipStyles";
 import { groupBlocks, hasGroups } from "@/lib/blocks";
-import { hexAlpha, inkOn, teamAccent } from "@/lib/color";
+import { hexAlpha, hueText, inkOn, teamAccent } from "@/lib/color";
 
 interface Tag {
   name: string;
@@ -174,7 +174,7 @@ function PostCard({
               {post.tags.slice(0, 3).map((t) => {
                 const c = t.color ?? colorMap?.get(t.name) ?? null;
                 return (
-                  <span key={t.id ?? t.name} className="fr-tag" style={c ? { color: c } : undefined}>
+                  <span key={t.id ?? t.name} className={`fr-tag${c ? " fr-hue" : ""}`} style={hueText(c)}>
                     #{t.name}
                   </span>
                 );

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useIme } from "@/lib/ime";
+import { hueText } from "@/lib/color";
 import { useTx } from "@/components/LangContext";
 
 type Suggestion = { name: string; color?: string | null };
@@ -110,8 +111,8 @@ export default function TagAutocomplete({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => add(s.name)}
                 onMouseEnter={() => setActive(i)}
-                className={i === active ? "is-on" : ""}
-                style={s.color ? { color: s.color } : undefined}
+                className={`${i === active ? "is-on" : ""}${s.color ? " fr-hue" : ""}`}
+                style={hueText(s.color, { dark: [0x4b, 0x4b, 0x47] })}
               >
                 #{s.name}
               </button>
