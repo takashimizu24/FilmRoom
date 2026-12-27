@@ -457,7 +457,7 @@ body {
   font-family: var(--font-barlow), "Hiragino Sans", sans-serif;
   font-size: calc(13px + var(--en));
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   text-transform: uppercase;
   line-height: 16px;
   overflow-wrap: anywhere;
@@ -490,7 +490,7 @@ body {
   font-family: var(--font-barlow), sans-serif;
   font-size: calc(13px + var(--en));
   font-weight: 400;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   line-height: 17px;
   white-space: nowrap;
   color: var(--fr-tag-ink);
@@ -521,7 +521,7 @@ body {
 }
 .fr-by:not(:last-child) { flex: 0 0 auto; max-width: 60%; }
 .fr-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.fr-at { flex: none; letter-spacing: 0.02em; }
+.fr-at { flex: none; letter-spacing: 0; }
 .fr-sep { flex: none; margin: 0 3px; opacity: 0.6; }
 .fr-ev {
   flex: 1 1 0;
@@ -531,7 +531,7 @@ body {
   background: color-mix(in srgb, var(--ec) 30%, var(--fr-card));
   color: var(--fr-ink);
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
 .fr-ev b { flex: none; color: var(--ec); text-transform: uppercase; }
 .fr-ev i { flex: none; font-style: normal; }
@@ -571,7 +571,7 @@ body {
 .fr-h1:not(.is-ja) { margin-left: -1.5px; }
 .fr-h1:not(.is-ja), .fr-h1:not(.is-ja) + .fr-team { position: relative; top: -1.4px; }
 .fr-h1.is-ja { font-size: 24px; letter-spacing: 0; }
-.fr-team { font-family: var(--font-barlow), "Hiragino Sans", sans-serif; font-size: calc(16px + var(--en)); font-weight: 600; letter-spacing: 0.01em; }
+.fr-team { font-family: var(--font-barlow), "Hiragino Sans", sans-serif; font-size: calc(16px + var(--en)); font-weight: 600; letter-spacing: 0; }
 /* 編集 / 完了 beside the board's title: a solid fill that stands off the page in both themes. */
 .fr-edit { background: #363633; color: #ffffff; }
 .fr-edit.is-on { background: #ffffff; color: #0c0c0c; }
@@ -605,7 +605,7 @@ header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0
   font-family: var(--font-barlow), "Hiragino Sans", sans-serif;
   font-size: calc(14px + var(--en));
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   line-height: 17px;
   text-transform: uppercase;
   overflow-wrap: anywhere;
@@ -614,7 +614,7 @@ header button[aria-label="Search titles"] svg { transform: translate(-0.33px, -0
 :root[data-theme="light"] .fr-gchip.is-plain { --gc: #b9b7b0; --gt: #1c1b19; }
 .fr-gchip small { margin-left: 3px; font-size: inherit; font-weight: 500; }
 .fr-gchip.is-off { opacity: 0.5; }
-.fr-tchip { font-family: var(--font-barlow), "Hiragino Sans", sans-serif; font-size: calc(14px + var(--en)); font-weight: 400; letter-spacing: 0.01em; line-height: 17px; }
+.fr-tchip { font-family: var(--font-barlow), "Hiragino Sans", sans-serif; font-size: calc(14px + var(--en)); font-weight: 400; letter-spacing: 0; line-height: 17px; }
 .fr-gchip.is-small, .fr-tchip.is-small { min-height: 28px; padding: 5.5px 11px; font-size: calc(13px + var(--en)); }
 .fr-fpanel { font-family: var(--font-barlow), "Hiragino Sans", sans-serif; }
 

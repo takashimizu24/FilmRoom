@@ -246,7 +246,7 @@ export default function TeamPage() {
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium text-neutral-200 truncate">{m.user.name}</span>
                     {m.role === "admin" && (
-                      <span className="shrink-0 text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-neutral-700 text-neutral-200">
+                      <span className="shrink-0 text-[10px] uppercase px-1.5 py-0.5 rounded bg-neutral-700 text-neutral-200">
                         Admin
                       </span>
                     )}

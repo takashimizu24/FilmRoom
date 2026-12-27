@@ -87,7 +87,7 @@ export default function FilterControls({
     <>
       {groups.length > 0 && (
         <section className="px-4 pb-4">
-          <h2 className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
+          <h2 className="text-[10px] font-bold uppercase text-neutral-500 mb-2">
             {tx("グループ", "Groups")}
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -128,7 +128,7 @@ export default function FilterControls({
 
       {tags.length > 0 && (
         <section className="px-4 pb-4 border-t border-line pt-4">
-          <h2 className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
+          <h2 className="text-[10px] font-bold uppercase text-neutral-500 mb-2">
             {tx("タグ", "Tags")}
           </h2>
 
